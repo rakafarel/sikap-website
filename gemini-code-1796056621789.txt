@@ -1,0 +1,63 @@
+sikap-website/
+├── .env                          # Konfigurasi rahasia (DB_HOST, DB_USER, DB_PASS, SECRET_KEY)
+├── .gitignore                    # Mengabaikan .venv/, __pycache__/, .env, uploads/*
+├── requirements.txt              # Daftar dependensi (fastapi, uvicorn, pymysql, jinja2, dll.)
+├── README.md
+└── src/
+    ├── app.py                    # Entry point utama FastAPI (~70 baris)
+    ├── config.py                 # Path direktori (BASE_DIR, UPLOAD_DIR) & variabel environment
+    ├── database.py               # Koneksi PyMySQL (get_db_connection) & inisialisasi/migrasi tabel
+    ├── dependencies.py           # Middleware/guard hak akses (login_required, role_required)
+    ├── templating.py             # Konfigurasi Jinja2Templates & global helper (flash, url_for)
+    │
+    ├── utils/
+    │   ├── __init__.py
+    │   ├── security.py           # Hash/verifikasi password (generate_password_hash, check_password_hash)
+    │   ├── flash.py              # Helper pesan notifikasi session (flash, get_flashed_messages)
+    │   ├── upload.py             # Validasi ekstensi, ukuran file, & simpan ke folder uploads/
+    │   └── schedule.py           # Logika pengecekan bentrok jadwal & ruangan sidang
+    │
+    ├── services/                 # Opsional: query SQL & logika bisnis yang dipakai lintas-role
+    │   ├── __init__.py
+    │   ├── kp_service.py         # Perhitungan kuota dosen, status ACC logbook KP, status sidang KP
+    │   └── ta_service.py         # Alur persetujuan dosen pembimbing TA, sempro, & sidang akhir
+    │
+    ├── routers/                  # Pemecahan route dari app.py berdasarkan domain/role
+    │   ├── __init__.py
+    │   ├── auth.py               # /, /login, /register, /logout
+    │   ├── profil.py             # /profil, /profil/update, /profil/password, /profil/foto
+    │   ├── mahasiswa.py          # /dashboard/mahasiswa, /mahasiswa/pengajuan, /logbook, /sidang
+    │   ├── mahasiswa_ta.py       # /mahasiswa/ta/pengajuan, /mahasiswa/ta/logbook, /mahasiswa/ta/sidang
+    │   ├── dosen.py              # /dashboard/dosen, /dosen/pengajuan/{id}/{aksi}, /logbook, /jadwal_menguji, /arsip
+    │   ├── dosen_ta.py           # /dosen/ta, /dosen/ta/logbook, /dosen/ta/menguji
+    │   ├── admin.py              # /dashboard/admin, /admin/kuota_dosen, /admin/instansi, /admin/mahasiswa, /admin/akun
+    │   └── admin_ta.py           # /admin/ta/sempro, /admin/ta/sidang, /admin/ta/nilai
+    │
+    ├── static/
+    │   ├── css/
+    │   │   ├── auth.css
+    │   │   └── style.css
+    │   ├── js/
+    │   │   ├── auth.js
+    │   │   └── layout.js
+    │   └── img/
+    │       ├── logo_sikap.png
+    │       └── logo-um-id.png
+    │
+    ├── templates/
+    │   ├── base.html             # Kerangka layout utama (memuat sidebar sesuai session role)
+    │   ├── _sidebar_mahasiswa.html
+    │   ├── _sidebar_dosen.html
+    │   ├── _sidebar_admin.html
+    │   ├── auth.html
+    │   ├── profil.html
+    │   ├── mahasiswa/            # Semua HTML khusus mahasiswa
+    │   ├── dosen/                # Semua HTML khusus dosen
+    │   └── admin/                # Semua HTML khusus admin
+    │
+    └── uploads/                  # Folder penyimpanan berkas unggahan user
+        ├── profil/
+        ├── proposal/
+        ├── logbook/
+        ├── sidang/
+        └── ta/
