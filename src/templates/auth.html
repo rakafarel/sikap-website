@@ -1,15 +1,14 @@
-{%- set is_register = request.endpoint == 'register' -%}
+{%- set is_register = (request.url.path == '/register') or (mode is defined and mode == 'register') -%}
 <!DOCTYPE html>
 <html lang="id" data-mode="{{ 'register' if is_register else 'login' }}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% if request.endpoint == 'register' %}Daftar{% else %}Masuk{% endif %} - SIKAP</title>
+    <title>{% if is_register %}Daftar{% else %}Masuk{% endif %} - SIKAP</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
   </head>
   <body>
-    {% set is_register = request.endpoint == 'register' %}
     {% set msgs = get_flashed_messages(with_categories=true) %}
 
     <div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
@@ -85,6 +84,104 @@
       </section>
     </main>
 
-    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const html = document.documentElement;
+        const card = document.querySelector(".card");
+        const switchBtn = document.getElementById("switch");
+
+        // 1. Tombol pindah mode Masuk <-> Daftar (mendukung View Transitions di auth.css)
+        if (switchBtn && card) {
+          switchBtn.addEventListener("click", () => {
+            const currentMode = card.getAttribute("data-mode") || "login";
+            const nextMode = currentMode === "register" ? "login" : "register";
+
+            const applyMode = () => {
+              html.setAttribute("data-mode", nextMode);
+              card.setAttribute("data-mode", nextMode);
+              card.classList.remove("intro");
+              document.title = (nextMode === "register" ? "Daftar" : "Masuk") + " - SIKAP";
+              history.replaceState(null, "", nextMode === "register" ? "/register" : "/login");
+            };
+
+            if (document.startViewTransition) {
+              document.startViewTransition(applyMode);
+            } else {
+              // Fallback transisi untuk browser tanpa View Transitions
+              const wipe = document.createElement("div");
+              wipe.className = "wipe" + (nextMode === "register" ? " register" : "");
+              document.body.appendChild(wipe);
+              applyMode();
+              setTimeout(() => wipe.remove(), 350);
+            }
+          });
+        }
+
+        // 2. Tombol mata untuk tampilkan / sembunyikan password
+        document.querySelectorAll(".eye").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const input = btn.parentElement?.querySelector("input");
+            const icon = btn.querySelector("i");
+            if (!input) return;
+
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            if (icon) {
+              icon.classList.toggle("fa-eye", !isHidden);
+              icon.classList.toggle("fa-eye-slash", isHidden);
+            }
+          });
+        });
+
+        // 3. Animasi ketik (typewriter) pada #typed di panel kiri
+        const typedEl = document.getElementById("typed");
+        if (typedEl) {
+          const phrases = [
+            "pengajuan pembimbing KP.",
+            "catatan logbook bimbingan.",
+            "pendaftaran sidang KP.",
+            "pengajuan & sidang Tugas Akhir."
+          ];
+          let pIdx = 0;
+          let cIdx = 0;
+          let deleting = false;
+
+          const tick = () => {
+            const text = phrases[pIdx];
+            typedEl.textContent = deleting ? text.slice(0, --cIdx) : text.slice(0, ++cIdx);
+
+            let delay = deleting ? 35 : 65;
+            if (!deleting && cIdx === text.length) {
+              deleting = true;
+              delay = 1600;
+            } else if (deleting && cIdx === 0) {
+              deleting = false;
+              pIdx = (pIdx + 1) % phrases.length;
+              delay = 350;
+            }
+            setTimeout(tick, delay);
+          };
+          tick();
+        }
+
+        // 4. Efek cahaya mengikuti kursor di panel .brand (--mx, --my di auth.css)
+        const brand = document.querySelector(".brand");
+        if (brand) {
+          brand.addEventListener("pointermove", (e) => {
+            const rect = brand.getBoundingClientRect();
+            brand.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+            brand.style.setProperty("--my", `${e.clientY - rect.top}px`);
+          });
+        }
+
+        // 5. Status loading saat form dikirim
+        document.querySelectorAll("form.f").forEach((form) => {
+          form.addEventListener("submit", () => {
+            const submitBtn = form.querySelector(".btn");
+            if (submitBtn) submitBtn.classList.add("loading");
+          });
+        });
+      });
+    </script>
   </body>
 </html>

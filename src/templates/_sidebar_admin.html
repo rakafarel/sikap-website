@@ -1,0 +1,518 @@
+<style>
+    :root {
+        --adm-indigo: #4f46e5;
+        --adm-indigo-hover: #4338ca;
+        --adm-indigo-light: #818cf8;
+        --adm-slate: #0f172a;
+        --adm-slate-deep: #020617;
+        --adm-orange: #D9541E;
+        --adm-orange-light: #ff8c5a;
+        --outer-gap: 12px;
+        --sidebar-w: 248px;
+        --sidebar-w-mini: 72px;
+    }
+
+    /* ==========================================================================
+       FLOATING ROUNDED SIDEBAR PANEL ADMIN (SELARAS MODUL INDIGO / SLATE)
+       ========================================================================== */
+    #sidebar.sidebar-admin {
+        position: fixed !important;
+        top: var(--outer-gap) !important;
+        left: var(--outer-gap) !important;
+        bottom: var(--outer-gap) !important;
+        height: calc(100vh - (var(--outer-gap) * 2)) !important;
+        width: var(--sidebar-w) !important;
+        min-width: var(--sidebar-w) !important;
+        max-width: var(--sidebar-w) !important;
+        background: linear-gradient(180deg, var(--adm-slate) 0%, var(--adm-slate-deep) 100%) !important;
+        border: 1px solid rgba(129, 140, 248, 0.2) !important;
+        border-radius: 22px !important;
+        box-shadow: 0 14px 36px -10px rgba(2, 6, 23, 0.45) !important;
+        transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        overflow-x: hidden !important;
+        z-index: 1030;
+    }
+
+    .main-content {
+        margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+        width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+        min-height: 100vh;
+        padding: 0 !important;
+        transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    .sidebar-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0.9rem 0.9rem 1rem;
+        gap: 0.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        margin-bottom: 0.4rem;
+    }
+
+    .sidebar-brand-link {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        min-width: 0;
+        background: none !important;
+    }
+
+    .sidebar-logo-box {
+        cursor: pointer;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        overflow: hidden;
+        transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .sidebar-logo-box:hover {
+        background: rgba(79, 70, 229, 0.35);
+        transform: scale(1.04);
+    }
+
+    .sidebar-brand-text {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        font-weight: 800;
+        font-size: 0.98rem;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+    }
+
+    .sidebar-brand-text span {
+        color: var(--adm-indigo-light) !important;
+        -webkit-text-fill-color: var(--adm-indigo-light) !important;
+        font-weight: 700;
+        font-size: 0.88rem;
+    }
+
+    .sidebar-section-label {
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        padding: 0.7rem 0.85rem 0.35rem;
+        white-space: nowrap;
+    }
+
+    .sidebar-menu-item-wrap {
+        position: relative;
+    }
+
+    #sidebar.sidebar-admin .nav-link-custom {
+        display: flex !important;
+        align-items: center !important;
+        padding: 0.62rem 0.85rem !important;
+        margin-bottom: 0.2rem !important;
+        border-radius: 10px !important;
+        color: rgba(255, 255, 255, 0.74) !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        text-decoration: none;
+        white-space: nowrap;
+        position: relative;
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    #sidebar.sidebar-admin .nav-link-custom i.menu-main-icon {
+        margin-right: 0.75rem !important;
+        flex-shrink: 0;
+        opacity: 0.88;
+        display: inline-flex !important;
+        visibility: visible !important;
+        font-size: 1.1rem !important;
+    }
+
+    #sidebar.sidebar-admin .nav-link-custom:hover {
+        background: rgba(255, 255, 255, 0.06) !important;
+        background-image: none !important;
+        color: #FFFFFF !important;
+    }
+
+    /* STATE ACTIVE SELARAS DENGAN MODUL INDIGO ADMIN */
+    #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active,
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom.active,
+    #sidebar.sidebar-admin .nav-link-custom.active {
+        background: rgba(79, 70, 229, 0.22) !important;
+        background-color: rgba(79, 70, 229, 0.22) !important;
+        background-image: none !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        border-radius: 10px !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
+    #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active::before,
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom.active::before,
+    #sidebar.sidebar-admin .nav-link-custom.active::before {
+        content: "" !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 7px !important;
+        bottom: 7px !important;
+        width: 3px !important;
+        border-radius: 0 4px 4px 0 !important;
+        background: var(--adm-indigo-light) !important;
+        box-shadow: 0 0 8px rgba(129, 140, 248, 0.85) !important;
+    }
+
+    #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active i.menu-main-icon,
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom.active i.sub-menu-icon,
+    #sidebar.sidebar-admin .nav-link-custom.active i {
+        color: var(--adm-indigo-light) !important;
+        opacity: 1 !important;
+    }
+
+    #sidebar.sidebar-admin .sidebar-sliding-sideline {
+        display: none !important;
+    }
+
+    .sidebar-count-pill {
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: rgba(79, 70, 229, 0.25);
+        color: var(--adm-indigo-light);
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .sidebar-count-pill.orange {
+        background: rgba(217, 84, 30, 0.22);
+        color: #ff9f75;
+    }
+
+    .sidebar-mini-dot {
+        display: none;
+        position: absolute;
+        top: 6px;
+        right: 14px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--adm-indigo-light);
+    }
+
+    .sidebar-mini-dot.orange {
+        background: var(--adm-orange-light);
+    }
+
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom {
+        padding: 0.48rem 0.75rem !important;
+        font-size: 0.83rem !important;
+        color: rgba(255, 255, 255, 0.68) !important;
+    }
+
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom:hover,
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom.active {
+        color: #FFFFFF !important;
+    }
+
+    #sidebar.sidebar-admin .sidebar-menu .collapse .nav-link-custom .sub-menu-icon {
+        margin-right: 0.55rem;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
+        transform: rotate(180deg);
+    }
+
+    .transition-icon {
+        transition: transform 0.25s ease;
+        font-size: 0.75rem;
+        opacity: 0.7;
+    }
+
+    /* Keadaan Collapsed Desktop */
+    @media (min-width: 768px) {
+        html.sidebar-is-collapsed #sidebar.sidebar-admin {
+            width: var(--sidebar-w-mini) !important;
+            min-width: var(--sidebar-w-mini) !important;
+            max-width: var(--sidebar-w-mini) !important;
+        }
+
+        html.sidebar-is-collapsed .main-content {
+            margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-top-row {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0.9rem 0.25rem 0.75rem;
+            gap: 0.55rem;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-brand-text,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-hide-mini,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-section-label,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-count-pill,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .transition-icon,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu .collapse,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu .collapse.show,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu .collapsing {
+            display: none !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu-item-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            max-width: 44px !important;
+            padding: 0 !important;
+            margin: 0.25rem auto !important;
+            border-radius: 12px !important;
+            overflow: visible !important;
+            transform: none !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom.active {
+            background: rgba(79, 70, 229, 0.32) !important;
+            background-image: none !important;
+            box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.5) !important;
+            width: 44px !important;
+            height: 44px !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active::before,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom.active::before,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom::after {
+            display: none !important;
+            content: none !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom i.menu-main-icon,
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom .menu-main-icon {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: 1.15rem !important;
+            line-height: 1 !important;
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-mini-dot {
+            display: block;
+            top: 4px;
+            right: 12px;
+            width: 7px;
+            height: 7px;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-admin > .sidebar-inner > div:last-child {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        #sidebar.sidebar-admin {
+            display: none !important;
+        }
+
+        #sidebar.sidebar-admin.show-mobile {
+            display: flex !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+    }
+</style>
+
+{% set _path = request.path if (request is defined and request.path is defined) else (request.url.path if (request is defined and request.url is defined) else '') %}
+{% set _sidang_kp_pending = (pendaftaran | selectattr('status_verifikasi', 'equalto', 'pending') | list | length) if (pendaftaran is defined and pendaftaran) else 0 %}
+{% set _sidang_ta_pending = (pendaftaran_ta | selectattr('status_verifikasi', 'equalto', 'pending') | list | length) if (pendaftaran_ta is defined and pendaftaran_ta) else 0 %}
+
+{% set is_kp_route = _path.startswith('/admin/kuota_dosen') or _path.startswith('/admin/instansi') %}
+{% set is_ta_route = _path.startswith('/admin/ta') %}
+
+<div id="sidebar" class="sidebar sidebar-admin d-flex flex-column">
+    <div class="sidebar-inner d-flex flex-column h-100">
+        <!-- Header Brand + Tombol Toggle Collapse -->
+        <div class="flex-shrink-0">
+            <div class="sidebar-top-row">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <div class="sidebar-logo-box" id="sidebarLogoToggle" role="button" tabindex="0" title="Perkecil / Perbesar Sidebar">
+                        <img src="/static/img/logo_sikap.png" alt="Logo SIKAP" style="width: 125%; height: 125%; object-fit: cover; object-position: center top;">
+                    </div>
+                    <a href="/dashboard/admin" class="sidebar-brand-link" title="SIKAP Admin">
+                        <span class="sidebar-brand-text">SIKAP <span>ADMIN</span></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Navigasi Tengah -->
+        <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none;">
+            <nav class="sidebar-menu px-2">
+                <div class="sidebar-section-label">PUSAT KENDALI</div>
+
+                <!-- Control Center -->
+                <div class="sidebar-menu-item-wrap">
+                    <a href="/dashboard/admin" class="nav-link-custom {% if _path == '/dashboard/admin' %}active{% endif %}" title="Control Center">
+                        <i class="bi bi-grid-1x2 menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Control Center</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section-label mt-2">OPERASIONAL AKADEMIK</div>
+
+                <!-- Kerja Praktik -->
+                <div class="sidebar-menu-item-wrap">
+                    <a class="nav-link-custom justify-content-between text-decoration-none"
+                       data-bs-toggle="collapse"
+                       href="#menuKPAdmin"
+                       role="button"
+                       aria-expanded="{{ 'true' if is_kp_route else 'false' }}"
+                       aria-controls="menuKPAdmin"
+                       title="Kerja Praktik">
+                        <span class="d-flex align-items-center min-w-0">
+                            <i class="bi bi-briefcase menu-main-icon"></i>
+                            <span class="sidebar-hide-mini text-truncate">Kerja Praktik</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1 flex-shrink-0">
+                            {% if _sidang_kp_pending > 0 %}
+                                <span class="sidebar-count-pill orange">{{ _sidang_kp_pending }}</span>
+                            {% endif %}
+                            <i class="bi bi-chevron-down transition-icon"></i>
+                        </span>
+                    </a>
+                    {% if _sidang_kp_pending > 0 %}
+                        <span class="sidebar-mini-dot orange"></span>
+                    {% endif %}
+                    <div class="collapse {% if is_kp_route %}show{% endif %} ps-4 mt-1" id="menuKPAdmin">
+                        <a href="/dashboard/admin#tabelVerifikasiSidang" class="nav-link-custom sub-menu-link">
+                            <i class="bi bi-calendar-check sub-menu-icon"></i>
+                            <span class="sub-menu-text">Verifikasi Sidang KP</span>
+                        </a>
+                        <a href="/admin/kuota_dosen" class="nav-link-custom sub-menu-link {% if _path.startswith('/admin/kuota_dosen') %}active{% endif %}">
+                            <i class="bi bi-pie-chart sub-menu-icon"></i>
+                            <span class="sub-menu-text">Kuota &amp; Plotting</span>
+                        </a>
+                        <a href="/admin/instansi" class="nav-link-custom sub-menu-link {% if _path.startswith('/admin/instansi') %}active{% endif %}">
+                            <i class="bi bi-building sub-menu-icon"></i>
+                            <span class="sub-menu-text">Master Instansi KP</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tugas Akhir -->
+                <div class="sidebar-menu-item-wrap">
+                    <a class="nav-link-custom justify-content-between text-decoration-none"
+                       data-bs-toggle="collapse"
+                       href="#menuTAAdmin"
+                       role="button"
+                       aria-expanded="{{ 'true' if is_ta_route else 'false' }}"
+                       aria-controls="menuTAAdmin"
+                       title="Tugas Akhir">
+                        <span class="d-flex align-items-center min-w-0">
+                            <i class="bi bi-journal-richtext menu-main-icon"></i>
+                            <span class="sidebar-hide-mini text-truncate">Tugas Akhir</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1 flex-shrink-0">
+                            {% if _sidang_ta_pending > 0 %}
+                                <span class="sidebar-count-pill orange">{{ _sidang_ta_pending }}</span>
+                            {% endif %}
+                            <i class="bi bi-chevron-down transition-icon"></i>
+                        </span>
+                    </a>
+                    {% if _sidang_ta_pending > 0 %}
+                        <span class="sidebar-mini-dot orange"></span>
+                    {% endif %}
+                    <div class="collapse {% if is_ta_route %}show{% endif %} ps-4 mt-1" id="menuTAAdmin">
+                        <a href="/admin/ta/sempro" class="nav-link-custom sub-menu-link {% if _path.startswith('/admin/ta/sempro') %}active{% endif %}">
+                            <i class="bi bi-easel sub-menu-icon"></i>
+                            <span class="sub-menu-text">Jadwal Sempro</span>
+                        </a>
+                        <a href="/admin/ta/sidang" class="nav-link-custom sub-menu-link {% if _path.startswith('/admin/ta/sidang') %}active{% endif %}">
+                            <i class="bi bi-award sub-menu-icon"></i>
+                            <span class="sub-menu-text">Sidang Akhir &amp; Nilai</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section-label mt-2">DATA &amp; INFRASTRUKTUR</div>
+
+                <!-- Data Mahasiswa -->
+                <div class="sidebar-menu-item-wrap">
+                    <a href="/admin/mahasiswa" class="nav-link-custom {% if _path.startswith('/admin/mahasiswa') %}active{% endif %}" title="Data Mahasiswa">
+                        <i class="bi bi-people menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Data Mahasiswa</span>
+                    </a>
+                </div>
+
+                <!-- Akun & Reset Sandi -->
+                <div class="sidebar-menu-item-wrap">
+                    <a href="/admin/akun" class="nav-link-custom {% if _path.startswith('/admin/akun') %}active{% endif %}" title="Akun & Reset Sandi">
+                        <i class="bi bi-person-badge menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Akun &amp; Reset Sandi</span>
+                    </a>
+                </div>
+
+                <div class="sidebar-section-label mt-2">GENERAL</div>
+
+                <!-- Profil Admin -->
+                <div class="sidebar-menu-item-wrap">
+                    <a href="/profil" class="nav-link-custom {% if _path == '/profil' %}active{% endif %}" title="Profil Admin">
+                        <i class="bi bi-person-gear menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Profil Admin</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Footer Sidebar -->
+        <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+            <a href="/logout" class="nav-link-custom text-danger m-0 w-100" title="Logout">
+                <i class="bi bi-box-arrow-right menu-main-icon"></i>
+                <span class="sidebar-hide-mini">Logout</span>
+            </a>
+        </div>
+    </div>
+</div>

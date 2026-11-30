@@ -1,301 +1,1694 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Dosen - SIKAP</title>
+
+    <!-- Cegah FOUC Tema & Status Collapse Sidebar sebelum render -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            if (localStorage.getItem('dosenSidebarCollapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            }
+        })();
+    </script>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .panel-modern { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03); padding: 1.75rem; height: 100%; }
-        .widget-card { background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03); padding: 1.5rem; margin-bottom: 1.5rem; }
-        .widget-header { border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem; margin-bottom: 1.25rem; }
-        .widget-header h6 { margin: 0; font-weight: 700; color: #1e293b; }
-        
-        .metric-mini-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02); }
-        .metric-icon-box { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
-        
-        /* Dark Orange Custom Accent */
-        .text-dark-orange { color: #ea580c !important; }
-        .bg-dark-orange { background-color: #ea580c !important; color: white !important; }
-        .border-dark-orange { border-color: #ea580c !important; }
 
-        /* Sidebar Dropdown Styling */
-        .sidebar-menu .collapse .nav-link-custom {
-            color: rgba(255, 255, 255, 0.75) !important;
+    <style>
+        /* ==========================================================================
+           PALET WARNA DOSEN: #0284C7 (BIRU UTAMA) + #D9541E (ORANYE) + #0F1B3D
+           ========================================================================== */
+        :root {
+            --dsn-blue: #0284C7;
+            --dsn-blue-hover: #0369a1;
+            --dsn-blue-light: #38bdf8;
+            --dsn-orange: #D9541E;
+            --dsn-orange-hover: #b84315;
+            --dsn-orange-light: #ff8c5a;
+            --dsn-navy: #0F1B3D;
+            --dsn-white: #FFFFFF;
+            --dsn-green: #16a34a;
+            --bento-bg: #E7EDF5;
+            --bento-border: #CBD5E1;
+            --outer-gap: 12px;
+            --sidebar-w: 248px;
+            --sidebar-w-mini: 72px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body, .main-content, .page {
+            background-color: var(--bento-bg) !important;
+            background-image: none !important;
+        }
+
+        /* ==========================================================================
+           1. FLOATING ROUNDED SIDEBAR PANEL (#0F1B3D)
+           ========================================================================== */
+        #sidebar.sidebar-dosen {
+            position: fixed !important;
+            top: var(--outer-gap) !important;
+            left: var(--outer-gap) !important;
+            bottom: var(--outer-gap) !important;
+            height: calc(100vh - (var(--outer-gap) * 2)) !important;
+            width: var(--sidebar-w) !important;
+            min-width: var(--sidebar-w) !important;
+            max-width: var(--sidebar-w) !important;
+            background: var(--dsn-navy) !important;
+            border: 1px solid rgba(56, 189, 248, 0.16) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 36px -10px rgba(9, 17, 39, 0.35) !important;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            overflow-x: hidden !important;
+            z-index: 1030;
+        }
+
+        .main-content {
+            margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+            min-height: 100vh;
+            padding: 0 !important;
+            transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        .sidebar-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0.9rem 0.9rem 1rem;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 0.4rem;
+        }
+
+        .sidebar-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            min-width: 0;
+            background: none !important;
+        }
+
+        .sidebar-logo-box {
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .sidebar-logo-box:hover {
+            background: rgba(2, 132, 199, 0.35);
+            transform: scale(1.04);
+        }
+
+        .sidebar-brand-text {
+            color: #FFFFFF !important;
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand-text span {
+            color: var(--dsn-blue-light) !important;
+            font-weight: 700;
             font-size: 0.88rem;
         }
-        .sidebar-menu .collapse .nav-link-custom:hover {
-            color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.08) !important;
+
+        .sidebar-section-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0.7rem 0.85rem 0.35rem;
+            white-space: nowrap;
         }
+
+        .sidebar-menu-item-wrap {
+            position: relative;
+        }
+
+        #sidebar.sidebar-dosen .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            padding: 0.62rem 0.85rem !important;
+            margin-bottom: 0.2rem !important;
+            border-radius: 10px !important;
+            color: rgba(255, 255, 255, 0.74) !important;
+            font-size: 0.88rem !important;
+            font-weight: 500 !important;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #sidebar.sidebar-dosen .nav-link-custom i.menu-main-icon {
+            margin-right: 0.75rem !important;
+            flex-shrink: 0;
+            opacity: 0.88;
+            font-size: 1.1rem !important;
+        }
+
+        #sidebar.sidebar-dosen .nav-link-custom:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #FFFFFF !important;
+        }
+
+        #sidebar.sidebar-dosen .nav-link-custom.active {
+            background: rgba(2, 132, 199, 0.14) !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+        }
+
+        #sidebar.sidebar-dosen .nav-link-custom.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--dsn-blue-light);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+        }
+
+        #sidebar.sidebar-dosen .nav-link-custom.active i.menu-main-icon {
+            color: var(--dsn-blue-light) !important;
+            opacity: 1;
+        }
+
+        .sidebar-count-pill {
+            padding: 0.12rem 0.48rem;
+            border-radius: 999px;
+            background: rgba(2, 132, 199, 0.18);
+            color: var(--dsn-blue-light);
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .sidebar-count-pill.orange {
+            background: rgba(217, 84, 30, 0.22);
+            color: #ff9f75;
+        }
+
+        .sidebar-mini-dot {
+            display: none;
+            position: absolute;
+            top: 6px;
+            right: 14px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--dsn-blue-light);
+        }
+
+        .sidebar-mini-dot.orange {
+            background: var(--dsn-orange-light);
+        }
+
+        .sidebar-menu .collapse .nav-link-custom {
+            padding: 0.48rem 0.75rem !important;
+            font-size: 0.83rem !important;
+            color: rgba(255, 255, 255, 0.68) !important;
+        }
+
         [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
             transform: rotate(180deg);
         }
+
         .transition-icon {
-            transition: transform 0.3s ease;
+            transition: transform 0.25s ease;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        @media (min-width: 768px) {
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen {
+                width: var(--sidebar-w-mini) !important;
+                min-width: var(--sidebar-w-mini) !important;
+                max-width: var(--sidebar-w-mini) !important;
+            }
+
+            html.sidebar-is-collapsed .main-content {
+                margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important;
+                width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-top-row {
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 0.9rem 0.25rem 0.75rem;
+                gap: 0.55rem;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-brand-link {
+                justify-content: center;
+                gap: 0;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-brand-text,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-hide-mini,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-section-label,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-count-pill,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .transition-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-menu .collapse,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-menu .collapse.show,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-menu .collapsing {
+                display: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-menu {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-menu-item-wrap {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .nav-link-custom {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                max-width: 44px !important;
+                padding: 0 !important;
+                margin: 0.25rem auto !important;
+                border-radius: 12px !important;
+                overflow: visible !important;
+                transform: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .nav-link-custom.active {
+                background: rgba(2, 132, 199, 0.28) !important;
+                box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+                width: 44px !important;
+                height: 44px !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .nav-link-custom.active::before,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .nav-link-custom::after {
+                display: none !important;
+                content: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .nav-link-custom i.menu-main-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .nav-link-custom .menu-main-icon {
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 1.15rem !important;
+                line-height: 1 !important;
+                display: inline-flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen .sidebar-mini-dot {
+                display: block;
+                top: 4px;
+                right: 12px;
+                width: 7px;
+                height: 7px;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-dosen > .sidebar-inner > div:last-child {
+                display: flex;
+                justify-content: center;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+        }
+
+        /* ==========================================================================
+           2. PERSISTENT TOPBAR MEMBULAT
+           ========================================================================== */
+        .dsn-topbar {
+            position: sticky;
+            top: var(--outer-gap);
+            z-index: 1020;
+            margin: var(--outer-gap) var(--outer-gap) 0 0;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--bento-border);
+            border-radius: 18px;
+            padding: 0.72rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 6px 20px -8px rgba(15, 27, 61, 0.09);
+        }
+
+        .topbar-search-box {
+            position: relative;
+            width: 100%;
+            max-width: 330px;
+        }
+
+        .topbar-search-input {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 999px;
+            padding: 0.48rem 3.2rem 0.48rem 2.35rem;
+            font-size: 0.84rem;
+            color: var(--dsn-navy);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .topbar-search-input:focus {
+            background: var(--dsn-white);
+            border-color: var(--dsn-blue);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+        }
+
+        .topbar-search-icon {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .topbar-kbd {
+            position: absolute;
+            right: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--dsn-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        .topbar-search-results {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--dsn-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 27, 61, 0.12);
+            padding: 0.45rem;
+            display: none;
+            z-index: 1050;
+        }
+
+        .topbar-search-results.show {
+            display: block;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--dsn-navy);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .search-result-item:hover {
+            background: rgba(2, 132, 199, 0.1);
+            color: var(--dsn-blue);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .topbar-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            color: var(--dsn-navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .topbar-icon-btn:hover {
+            border-color: var(--dsn-blue);
+            color: var(--dsn-blue);
+        }
+
+        .topbar-dot-badge {
+            position: absolute;
+            top: 6px;
+            right: 7px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--dsn-orange);
+            border: 1.5px solid var(--dsn-white);
+        }
+
+        .topbar-profile-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            text-decoration: none;
+        }
+
+        .topbar-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .topbar-avatar-initial {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--dsn-navy), var(--dsn-blue));
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar-user-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--dsn-navy);
+            line-height: 1.15;
+            max-width: 145px;
+        }
+
+        .topbar-user-sub {
+            font-size: 0.68rem;
+            color: #64748b;
+            line-height: 1.1;
+        }
+
+        .dsn-content-inner {
+            padding: 1.25rem var(--outer-gap) 2rem 0;
+        }
+
+        /* ==========================================================================
+           3. MOBILE BOTTOM BAR (4 TAB SEJAJAR + BOTTOM SHEET)
+           ========================================================================== */
+        @media (min-width: 768px) {
+            .mobile-bottom-nav,
+            .mobile-sheet-backdrop,
+            .mobile-bottom-sheet {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            #sidebar.sidebar-dosen {
+                display: none !important;
+            }
+
+            body {
+                padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            .dsn-topbar {
+                margin: 0.6rem 0.85rem 0;
+                padding: 0.65rem 0.85rem;
+            }
+
+            .topbar-search-box {
+                max-width: 190px;
+            }
+
+            .topbar-kbd,
+            .topbar-user-info {
+                display: none !important;
+            }
+
+            .topbar-profile-pill {
+                padding: 0.2rem;
+            }
+
+            .dsn-content-inner {
+                padding: 0.9rem 0.85rem 1.5rem;
+            }
+
+            .mobile-bottom-nav {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: calc(66px + env(safe-area-inset-bottom, 0px));
+                padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+                background: rgba(15, 27, 61, 0.96);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-top: 1px solid rgba(56, 189, 248, 0.22);
+                box-shadow: 0 -6px 24px rgba(9, 17, 39, 0.32);
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                align-items: center;
+                z-index: 1045;
+            }
+
+            .m-tab-item {
+                position: relative;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                height: 52px;
+                border: none;
+                background: transparent;
+                color: rgba(255, 255, 255, 0.65);
+                text-decoration: none;
+                font-size: 0.7rem;
+                font-weight: 500;
+                border-radius: 12px;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .m-tab-icon-wrap {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 44px;
+                height: 28px;
+                border-radius: 999px;
+                transition: background-color 0.25s ease, color 0.25s ease;
+            }
+
+            .m-tab-item i {
+                font-size: 1.2rem;
+                line-height: 1;
+            }
+
+            .m-tab-avatar {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                object-fit: cover;
+                border: 1.5px solid rgba(255, 255, 255, 0.55);
+            }
+
+            .m-tab-avatar-initial {
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: var(--dsn-blue);
+                color: #FFFFFF;
+                font-size: 0.68rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .m-tab-item.active {
+                color: #FFFFFF;
+                font-weight: 700;
+            }
+
+            .m-tab-item.active .m-tab-icon-wrap {
+                background: rgba(2, 132, 199, 0.28);
+                color: var(--dsn-blue-light);
+                box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+            }
+
+            .m-tab-indicator {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 28px;
+                height: 3px;
+                border-radius: 0 0 4px 4px;
+                background: linear-gradient(90deg, var(--dsn-blue-light), var(--dsn-blue));
+                box-shadow: 0 2px 10px rgba(56, 189, 248, 0.85);
+                transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+                pointer-events: none;
+            }
+
+            .mobile-sheet-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(9, 17, 39, 0.55);
+                backdrop-filter: blur(3px);
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.25s ease, visibility 0.25s ease;
+                z-index: 1042;
+            }
+
+            .mobile-sheet-backdrop.show {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .mobile-bottom-sheet {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+                background: var(--dsn-white);
+                border-top-left-radius: 22px;
+                border-top-right-radius: 22px;
+                padding: 10px 16px 18px;
+                box-shadow: 0 -10px 35px rgba(15, 27, 61, 0.22);
+                transform: translateY(105%);
+                transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+                z-index: 1044;
+            }
+
+            .mobile-bottom-sheet.show {
+                transform: translateY(0);
+            }
+
+            [data-bs-theme="dark"] .mobile-bottom-sheet {
+                background: var(--dsn-navy);
+            }
+
+            .sheet-handle {
+                width: 38px;
+                height: 4px;
+                border-radius: 99px;
+                background: var(--bento-border);
+                margin: 0 auto 12px;
+            }
+
+            .sheet-title {
+                font-size: 0.8rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                color: #64748b;
+                padding: 0 6px 10px;
+                border-bottom: 1px solid rgba(15, 27, 61, 0.08);
+                margin-bottom: 10px;
+            }
+
+            .sheet-link {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 12px;
+                border-radius: 12px;
+                text-decoration: none;
+                background: transparent;
+                border: none;
+                color: var(--dsn-navy);
+                font-weight: 600;
+                font-size: 0.92rem;
+                margin-bottom: 4px;
+            }
+
+            [data-bs-theme="dark"] .sheet-link {
+                color: #FFFFFF;
+            }
+
+            .sheet-link-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .sheet-icon-badge {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: rgba(2, 132, 199, 0.12);
+                color: var(--dsn-blue);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sheet-icon-badge.orange {
+                background: rgba(217, 84, 30, 0.12);
+                color: var(--dsn-orange);
+            }
+
+            .sheet-icon-badge.danger {
+                background: rgba(220, 38, 38, 0.12);
+                color: #ef4444;
+            }
+        }
+
+        /* ==========================================================================
+           4. BENTO GRID DASHBOARD DOSEN
+           ========================================================================== */
+        .bento-header-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            color: var(--dsn-navy);
+            line-height: 1.15;
+        }
+
+        .bento-header-sub {
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .btn-bento-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--dsn-orange) !important;
+            color: #FFFFFF !important;
+            border: 1px solid var(--dsn-orange) !important;
+            border-radius: 999px;
+            padding: 0.6rem 1.25rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(217, 84, 30, 0.28) !important;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bento-primary:hover {
+            background: var(--dsn-orange-hover) !important;
+            border-color: var(--dsn-orange-hover) !important;
+            color: #FFFFFF !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-bento-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--dsn-white);
+            color: var(--dsn-navy) !important;
+            border: 1px solid var(--bento-border);
+            border-radius: 999px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bento-outline:hover {
+            border-color: var(--dsn-blue);
+            color: var(--dsn-blue) !important;
+        }
+
+        .bento-kpi-card {
+            background-color: var(--dsn-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 22px;
+            padding: 1.35rem 1.4rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow:
+                0 1px 2px rgba(15, 27, 61, 0.04),
+                0 8px 20px -6px rgba(15, 27, 61, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .bento-kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(2, 132, 199, 0.5);
+            box-shadow:
+                0 4px 10px rgba(15, 27, 61, 0.06),
+                0 14px 26px -8px rgba(15, 27, 61, 0.12);
+        }
+
+        .bento-kpi-card.is-featured {
+            background: linear-gradient(145deg, var(--dsn-navy) 0%, #16376b 52%, var(--dsn-blue) 100%);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #FFFFFF;
+            box-shadow: 0 12px 28px -6px rgba(2, 132, 199, 0.35);
+        }
+
+        .bento-kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .bento-kpi-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--dsn-navy);
+        }
+
+        .bento-kpi-card.is-featured .bento-kpi-label {
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .bento-arrow-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--bento-border);
+            background: var(--dsn-white);
+            color: var(--dsn-navy);
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .bento-kpi-card:hover .bento-arrow-circle {
+            transform: translate(2px, -2px);
+            background: var(--dsn-blue);
+            border-color: var(--dsn-blue);
+            color: #FFFFFF;
+        }
+
+        .bento-kpi-card.is-featured .bento-arrow-circle {
+            background: #FFFFFF;
+            border-color: #FFFFFF;
+            color: var(--dsn-navy);
+        }
+
+        .bento-kpi-card.is-featured:hover .bento-arrow-circle {
+            transform: translate(2px, -2px);
+            background: var(--dsn-orange);
+            border-color: var(--dsn-orange);
+            color: #FFFFFF;
+        }
+
+        .bento-kpi-value {
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.05;
+            color: var(--dsn-navy);
+            margin-bottom: 0.85rem;
+        }
+
+        .bento-kpi-value.is-text-value {
+            font-size: 1.42rem;
+            letter-spacing: -0.4px;
+            line-height: 1.25;
+            margin-top: 0.35rem;
+        }
+
+        .bento-kpi-card.is-featured .bento-kpi-value {
+            color: #FFFFFF;
+        }
+
+        .bento-kpi-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .bento-kpi-card.is-featured .bento-kpi-footer {
+            color: rgba(255, 255, 255, 0.86);
+        }
+
+        .bento-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            background: rgba(2, 132, 199, 0.12);
+            color: var(--dsn-blue);
+        }
+
+        .bento-pill-tag.orange {
+            border-color: rgba(217, 84, 30, 0.35);
+            background: rgba(217, 84, 30, 0.12);
+            color: var(--dsn-orange);
+        }
+
+        .bento-pill-tag.success {
+            border-color: rgba(22, 163, 74, 0.3);
+            background: rgba(22, 163, 74, 0.12);
+            color: var(--dsn-green);
+        }
+
+        .bento-kpi-card.is-featured .bento-pill-tag {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #FFFFFF;
+        }
+
+        .bento-widget-card {
+            background-color: var(--dsn-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 22px;
+            padding: 1.5rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow:
+                0 1px 2px rgba(15, 27, 61, 0.04),
+                0 8px 20px -6px rgba(15, 27, 61, 0.08);
+        }
+
+        .bento-widget-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--dsn-navy);
+            margin-bottom: 0.2rem;
+        }
+
+        .bento-widget-sub {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .reminder-headline {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--dsn-navy);
+            line-height: 1.3;
+            margin-bottom: 0.45rem;
+        }
+
+        .reminder-meta {
+            font-size: 0.83rem;
+            color: #64748b;
+            line-height: 1.55;
+        }
+
+        .btn-reminder-cta {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            width: 100%;
+            padding: 0.78rem 1.2rem;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--dsn-navy) 0%, #1a356e 100%);
+            color: #FFFFFF !important;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            margin-top: auto;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reminder-cta:hover {
+            background: linear-gradient(135deg, var(--dsn-blue) 0%, var(--dsn-blue-hover) 100%);
+        }
+
+        .btn-mini-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid var(--bento-border);
+            background: var(--dsn-white);
+            color: var(--dsn-navy);
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .bento-task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .bento-task-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            text-decoration: none;
+            padding: 0.45rem 0.55rem;
+            border-radius: 14px;
+        }
+
+        .bento-task-item:hover {
+            background: rgba(2, 132, 199, 0.06);
+        }
+
+        .bento-task-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .bento-task-icon.blue {
+            background: rgba(2, 132, 199, 0.12);
+            color: var(--dsn-blue);
+        }
+
+        .bento-task-icon.orange {
+            background: rgba(217, 84, 30, 0.13);
+            color: var(--dsn-orange);
+        }
+
+        .bento-task-title {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--dsn-navy);
+            line-height: 1.25;
+        }
+
+        .bento-task-sub {
+            font-size: 0.74rem;
+            color: #64748b;
+        }
+
+        .btn-orange-accent {
+            background-color: var(--dsn-orange) !important;
+            border-color: var(--dsn-orange) !important;
+            color: #FFFFFF !important;
+        }
+
+        .btn-orange-accent:hover {
+            background-color: var(--dsn-orange-hover) !important;
+            border-color: var(--dsn-orange-hover) !important;
+        }
+
+        /* ==========================================================================
+           5. DARK MODE
+           ========================================================================== */
+        [data-bs-theme="dark"] body,
+        [data-bs-theme="dark"] .main-content,
+        [data-bs-theme="dark"] .page {
+            background-color: #030a1c !important;
+            background-image: none !important;
+        }
+
+        [data-bs-theme="dark"] .dsn-topbar {
+            background: rgba(15, 27, 61, 0.88);
+            border-color: rgba(56, 189, 248, 0.18);
+        }
+
+        [data-bs-theme="dark"] .topbar-search-input,
+        [data-bs-theme="dark"] .topbar-icon-btn,
+        [data-bs-theme="dark"] .topbar-profile-pill,
+        [data-bs-theme="dark"] .topbar-search-results {
+            background: #091127 !important;
+            border-color: rgba(56, 189, 248, 0.24) !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-user-name,
+        [data-bs-theme="dark"] .search-result-item,
+        [data-bs-theme="dark"] .bento-header-title,
+        [data-bs-theme="dark"] .bento-kpi-label,
+        [data-bs-theme="dark"] .bento-kpi-value,
+        [data-bs-theme="dark"] .bento-widget-title,
+        [data-bs-theme="dark"] .reminder-headline,
+        [data-bs-theme="dark"] .bento-task-title,
+        [data-bs-theme="dark"] .modal-title {
+            color: #FFFFFF !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-user-sub,
+        [data-bs-theme="dark"] .topbar-search-icon,
+        [data-bs-theme="dark"] .bento-header-sub,
+        [data-bs-theme="dark"] .bento-kpi-footer,
+        [data-bs-theme="dark"] .bento-widget-sub,
+        [data-bs-theme="dark"] .reminder-meta,
+        [data-bs-theme="dark"] .bento-task-sub,
+        [data-bs-theme="dark"] .text-muted,
+        [data-bs-theme="dark"] .text-secondary {
+            color: rgba(255, 255, 255, 0.72) !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-kbd {
+            background: #0F1B3D;
+            border-color: rgba(255, 255, 255, 0.18);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        [data-bs-theme="dark"] .bento-kpi-card:not(.is-featured),
+        [data-bs-theme="dark"] .bento-widget-card {
+            background-color: var(--dsn-navy) !important;
+            border-color: rgba(2, 132, 199, 0.25) !important;
+        }
+
+        [data-bs-theme="dark"] .btn-bento-outline,
+        [data-bs-theme="dark"] .btn-mini-pill,
+        [data-bs-theme="dark"] .bento-kpi-card:not(.is-featured) .bento-arrow-circle {
+            background-color: #091127 !important;
+            border-color: rgba(56, 189, 248, 0.3) !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-bs-theme="dark"] .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: #FFFFFF;
+            --bs-table-hover-bg: rgba(56, 189, 248, 0.08);
+            --bs-table-hover-color: #FFFFFF;
+            border-color: rgba(56, 189, 248, 0.16);
+        }
+
+        [data-bs-theme="dark"] .table thead th {
+            background-color: #091127 !important;
+            color: #cbd5e1 !important;
+            border-bottom-color: rgba(56, 189, 248, 0.2) !important;
+        }
+
+        [data-bs-theme="dark"] .modal-content {
+            background-color: var(--dsn-navy) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(56, 189, 248, 0.22) !important;
+        }
+
+        [data-bs-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        /* 1. Pastikan topbar punya latar solid/aman & beri jarak atas konten saat di-scroll */
+        .dsn-topbar {
+            background: var(--dsn-white) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            z-index: 1020;
+        }
+
+        [data-bs-theme="dark"] .dsn-topbar {
+            background: var(--dsn-navy) !important;
+        }
+
+        /* 2. Rapikan proporsi grid bawah agar jarak antar kartu lebih seimbang */
+        .dsn-content-inner .row.g-3 {
+            --bs-gutter-x: 1rem;
+            --bs-gutter-y: 1rem;
+        }
+
+        .bento-widget-card .table-responsive {
+            margin-top: 0.25rem;
+        }
+        /* 1. Rapatkan logo & tulisan SIKAP Dosen */
+        .sidebar-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 1rem 0.9rem 0.9rem 1rem;
+            gap: 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 0.4rem;
+        }
+
+        /* 2. Kalahkan override dari style.css pada menu aktif */
+        #sidebar.sidebar-dosen .sidebar-menu .nav-link-custom.active,
+        #sidebar.sidebar-dosen .nav-link-custom.active {
+            background: rgba(2, 132, 199, 0.16) !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            padding: 0.62rem 0.85rem !important;
+            box-shadow: none !important;
+        }
+
+        #sidebar.sidebar-dosen .sidebar-menu .nav-link-custom.active::before,
+        #sidebar.sidebar-dosen .nav-link-custom.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--dsn-blue-light);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
         }
     </style>
 </head>
 <body>
-    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    {% set kp_aktif_count = (bimbingan | length) if bimbingan else 0 %}
+    {% set ta_aktif_count = (stat_ta | default(0)) | int %}
+    {% set sidang_count = (stat_sidang | default(0)) | int %}
+    {% set ta_pending = (pengajuan_ta_pending_count | default(0)) | int %}
+    {% set kp_masuk = (pengajuan | length) if pengajuan else 0 %}
+    {% set kuota_pakai = (dosen.kuota_terpakai if (dosen and dosen.kuota_terpakai is not none) else kp_aktif_count) | int %}
+    {% set kuota_max = (dosen.max_kuota if (dosen and dosen.max_kuota is not none) else 2) | int %}
+    {% set kuota_pct = (((kuota_pakai / kuota_max) * 100) | round | int) if kuota_max > 0 else 0 %}
+    {% set nama_tampil = (user.nama if (user and user.nama) else session.nama) or 'Dosen' %}
+    {% set nama_depan = nama_tampil.split(' ')[0] %}
 
-    <div id="sidebar" class="sidebar shadow-sm vh-100 d-flex flex-column">
-        <div class="sidebar-inner d-flex flex-column h-100">
-            <div class="flex-shrink-0">
-                <a href="/" class="d-flex align-items-center justify-content-center text-decoration-none text-white pt-4 pb-2 gap-2">
-                    <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: #0c1d5374;">
-                        <img src="/static/img/logo_sikap.png" alt="Logo SIKAP" style="width: 130%; height: 130%; object-fit: cover; object-position: center top;">
-                    </div>
-                    <span class="fw-bold fs-5 tracking-wide">SIKAP <span class="text-primary">Dosen</span></span>
+    <!-- 1. FLOATING ROUNDED SIDEBAR DESKTOP -->
+    {% include '_sidebar_dosen.html' %}
+
+    <!-- MOBILE BOTTOM BAR & SHEETS (KHUSUS LAYAR HP) -->
+    <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop"></div>
+    <div class="mobile-bottom-sheet" id="sheetKPDosen">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">Kerja Praktik Dosen</div>
+        <a href="/dosen/logbook" class="sheet-link"><span class="sheet-link-left"><span class="sheet-icon-badge"><i class="bi bi-journal-check"></i></span><span>Logbook KP</span></span><i class="bi bi-chevron-right text-muted small"></i></a>
+        <a href="/dosen/jadwal_menguji" class="sheet-link mb-0"><span class="sheet-link-left"><span class="sheet-icon-badge orange"><i class="bi bi-calendar-check"></i></span><span>Jadwal Menguji KP</span></span><i class="bi bi-chevron-right text-muted small"></i></a>
+    </div>
+    <div class="mobile-bottom-sheet" id="sheetTADosen">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">Tugas Akhir &amp; Arsip</div>
+        <a href="/dosen/ta" class="sheet-link"><span class="sheet-link-left"><span class="sheet-icon-badge"><i class="bi bi-journal-richtext"></i></span><span>Pengajuan TA</span></span><i class="bi bi-chevron-right text-muted small"></i></a>
+        <a href="/dosen/ta/logbook" class="sheet-link"><span class="sheet-link-left"><span class="sheet-icon-badge"><i class="bi bi-journal-bookmark"></i></span><span>Logbook TA</span></span><i class="bi bi-chevron-right text-muted small"></i></a>
+        <a href="/dosen/arsip" class="sheet-link mb-0"><span class="sheet-link-left"><span class="sheet-icon-badge orange"><i class="bi bi-archive"></i></span><span>Arsip Bimbingan</span></span><i class="bi bi-chevron-right text-muted small"></i></a>
+    </div>
+    <div class="mobile-bottom-sheet" id="sheetAkunDosen">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">{{ nama_tampil }}</div>
+        <a href="/profil" class="sheet-link"><span class="sheet-link-left"><span class="sheet-icon-badge"><i class="bi bi-person-circle"></i></span><span>Profil Saya</span></span><i class="bi bi-chevron-right text-muted small"></i></a>
+        <button type="button" class="sheet-link" id="mobileThemeToggle"><span class="sheet-link-left"><span class="sheet-icon-badge orange"><i class="bi bi-moon-stars-fill" id="mobileThemeIcon"></i></span><span id="mobileThemeText">Aktifkan Dark Mode</span></span><i class="bi bi-arrow-repeat text-muted small"></i></button>
+        <a href="/logout" class="sheet-link text-danger mb-0"><span class="sheet-link-left"><span class="sheet-icon-badge danger"><i class="bi bi-box-arrow-right"></i></span><span>Logout</span></span><i class="bi bi-chevron-right text-danger small"></i></a>
+    </div>
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navigasi Utama Dosen">
+        <div class="m-tab-indicator" id="mTabIndicator"></div>
+        <a href="/dashboard/dosen" class="m-tab-item active" data-tab="beranda"><span class="m-tab-icon-wrap"><i class="bi bi-house-door-fill"></i></span><span>Beranda</span></a>
+        <button type="button" class="m-tab-item" data-tab="kp" data-sheet="sheetKPDosen"><span class="m-tab-icon-wrap"><i class="bi bi-briefcase"></i></span><span>KP</span></button>
+        <button type="button" class="m-tab-item" data-tab="ta" data-sheet="sheetTADosen"><span class="m-tab-icon-wrap"><i class="bi bi-journal-richtext"></i></span><span>TA</span></button>
+        <button type="button" class="m-tab-item" data-tab="akun" data-sheet="sheetAkunDosen">
+            <span class="m-tab-icon-wrap">
+                {% if user and user.foto_profil %}
+                    <img src="/uploads/profil/{{ user.foto_profil }}" alt="Profil" class="m-tab-avatar">
+                {% else %}
+                    <span class="m-tab-avatar-initial">{{ nama_tampil[0] | upper }}</span>
+                {% endif %}
+            </span>
+            <span>Akun</span>
+        </button>
+    </nav>
+
+    <!-- 2. AREA UTAMA + PERSISTENT TOPBAR -->
+    <div class="main-content">
+        <header class="dsn-topbar">
+            <div class="topbar-search-box">
+                <i class="bi bi-search topbar-search-icon"></i>
+                <input type="text" id="topbarQuickSearch" class="topbar-search-input" placeholder="Cari menu bimbingan / TA..." autocomplete="off">
+                <span class="topbar-kbd">Ctrl K</span>
+                <div class="topbar-search-results" id="topbarSearchResults"></div>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button" class="topbar-icon-btn" id="themeToggle" title="Ganti Tema (Light / Dark Mode)">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                </button>
+
+                <a href="/dosen/logbook" class="topbar-icon-btn" title="Logbook Bimbingan KP">
+                    <i class="bi bi-journal-check"></i>
+                    {% if kp_masuk > 0 or ta_pending > 0 %}
+                        <span class="topbar-dot-badge"></span>
+                    {% endif %}
                 </a>
-                <div class="sidebar-profile-centered text-center py-2 border-bottom border-light border-opacity-10 mb-2">
-                    <a href="/profil" class="text-decoration-none d-block user-profile-link">
-                        <div class="position-relative d-inline-block mb-2">
-                            {% if user and user.foto_profil %}
-                                <img src="/uploads/profil/{{ user.foto_profil }}" class="rounded-circle shadow-lg border border-2 border-primary border-opacity-75" style="width: 100px; height: 100px; object-fit: cover;">
-                            {% else %}
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg mx-auto fw-bold fs-3 border border-2 border-white border-opacity-25" style="width: 100px; height: 100px;">
-                                    {{ session.nama[0] | upper }}
-                                </div>
-                            {% endif %}
-                            <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-dark rounded-circle" style="transform: translate(-10%, -10%); width: 15px; height: 15px;" title="Online"></span>
-                        </div>
-                        <h6 class="text-white fw-bold mb-0 text-truncate px-3" style="font-size: 0.9rem;">{{ session.nama }}</h6>
-                        <small class="text-white-50 text-capitalize" style="font-size: 0.75rem;">{{ session.role }}</small>
+
+                <a href="/profil" class="topbar-profile-pill">
+                    {% if user and user.foto_profil %}
+                        <img src="/uploads/profil/{{ user.foto_profil }}" alt="Profil" class="topbar-avatar">
+                    {% else %}
+                        <span class="topbar-avatar-initial">{{ nama_tampil[0] | upper }}</span>
+                    {% endif %}
+                    <div class="topbar-user-info">
+                        <div class="topbar-user-name text-truncate">{{ nama_tampil }}</div>
+                        <div class="topbar-user-sub">{{ user.username if (user and user.username) else 'Dosen Informatika' }}</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <div class="page dsn-content-inner">
+            {% include '_flash.html' ignore missing %}
+
+            <!-- 1. HEADER BENTO -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h1 class="bento-header-title mb-1">Dashboard Dosen</h1>
+                    <p class="bento-header-sub mb-0">Halo, <strong>{{ nama_depan }}</strong> — pantau bimbingan KP, pengajuan TA, dan jadwal menguji Anda.</p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    {% if ta_pending > 0 %}
+                        <a href="/dosen/ta" class="btn-bento-primary">
+                            <i class="bi bi-bell-fill"></i>
+                            <span>Review {{ ta_pending }} Pengajuan TA</span>
+                        </a>
+                    {% elif kp_masuk > 0 %}
+                        <button type="button" class="btn-bento-primary" data-bs-toggle="modal" data-bs-target="#modalPengajuanKP">
+                            <i class="bi bi-person-plus-fill"></i>
+                            <span>{{ kp_masuk }} Pengajuan KP Masuk</span>
+                        </button>
+                    {% else %}
+                        <a href="/dosen/logbook" class="btn-bento-primary">
+                            <i class="bi bi-journal-check"></i>
+                            <span>Periksa Logbook KP</span>
+                        </a>
+                    {% endif %}
+
+                    <a href="/dosen/jadwal_menguji" class="btn-bento-outline">
+                        <i class="bi bi-calendar-check"></i>
+                        <span>Jadwal Menguji</span>
                     </a>
                 </div>
             </div>
 
-            <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none;">
-                <nav class="sidebar-menu px-2">
-                    <a href="/dashboard/dosen" class="nav-link-custom active mb-1 rounded-3"><i class="bi bi-house-door me-3 fs-5"></i> Dashboard</a>
+            <!-- 2. BARIS 1: 4 KARTU METRIK UTAMA -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-3 col-sm-6">
+                    <a href="/dosen/logbook" class="bento-kpi-card is-featured">
+                        <div>
+                            <div class="bento-kpi-top">
+                                <span class="bento-kpi-label">Kuota Bimbingan KP</span>
+                                <span class="bento-arrow-circle"><i class="bi bi-arrow-up-right"></i></span>
+                            </div>
+                            <div class="bento-kpi-value">{{ kuota_pakai }}<span style="font-size: 1.45rem; opacity: 0.78;">/{{ kuota_max }}</span></div>
+                        </div>
+                        <div class="bento-kpi-footer">
+                            <span class="bento-pill-tag"><i class="bi bi-people-fill"></i> {{ kuota_pct }}%</span>
+                            <span>{{ kp_aktif_count }} mahasiswa bimbingan aktif</span>
+                        </div>
+                    </a>
+                </div>
 
-                    <!-- DROPDOWN KERJA PRAKTIK -->
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuKerjaPraktekDosen" role="button" aria-expanded="true" aria-controls="menuKerjaPraktekDosen">
-                            <span><i class="bi bi-briefcase me-3 fs-5"></i> Kerja Praktik</span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
+                <div class="col-xl-3 col-sm-6">
+                    <a href="/dosen/ta" class="bento-kpi-card">
+                        <div>
+                            <div class="bento-kpi-top">
+                                <span class="bento-kpi-label">Mahasiswa TA Aktif</span>
+                                <span class="bento-arrow-circle"><i class="bi bi-arrow-up-right"></i></span>
+                            </div>
+                            <div class="bento-kpi-value">{{ ta_aktif_count }}</div>
+                        </div>
+                        <div class="bento-kpi-footer">
+                            {% if ta_pending > 0 %}
+                                <span class="bento-pill-tag orange"><i class="bi bi-hourglass-split"></i> {{ ta_pending }} Baru</span>
+                                <span>Menunggu respon pembimbing</span>
+                            {% else %}
+                                <span class="bento-pill-tag"><i class="bi bi-journal-richtext"></i> TA</span>
+                                <span>Bimbingan tugas akhir berjalan</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-sm-6">
+                    <a href="/dosen/jadwal_menguji" class="bento-kpi-card">
+                        <div>
+                            <div class="bento-kpi-top">
+                                <span class="bento-kpi-label">Jadwal Menguji</span>
+                                <span class="bento-arrow-circle"><i class="bi bi-arrow-up-right"></i></span>
+                            </div>
+                            <div class="bento-kpi-value">{{ sidang_count }}</div>
+                        </div>
+                        <div class="bento-kpi-footer">
+                            <span class="bento-pill-tag orange"><i class="bi bi-calendar-event"></i> Sidang</span>
+                            <span>Jadwal ujian terverifikasi</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-xl-3 col-sm-6">
+                    {% if kp_masuk > 0 %}
+                        <button type="button" class="bento-kpi-card w-100 text-start" data-bs-toggle="modal" data-bs-target="#modalPengajuanKP">
+                            <div>
+                                <div class="bento-kpi-top">
+                                    <span class="bento-kpi-label">Pengajuan KP Masuk</span>
+                                    <span class="bento-arrow-circle"><i class="bi bi-arrow-up-right"></i></span>
+                                </div>
+                                <div class="bento-kpi-value">{{ kp_masuk }}</div>
+                            </div>
+                            <div class="bento-kpi-footer">
+                                <span class="bento-pill-tag orange"><i class="bi bi-bell-fill"></i> Perlu Aksi</span>
+                                <span>Klik untuk tinjau proposal</span>
+                            </div>
+                        </button>
+                    {% else %}
+                        <a href="/dosen/arsip" class="bento-kpi-card">
+                            <div>
+                                <div class="bento-kpi-top">
+                                    <span class="bento-kpi-label">Arsip Bimbingan</span>
+                                    <span class="bento-arrow-circle"><i class="bi bi-arrow-up-right"></i></span>
+                                </div>
+                                <div class="bento-kpi-value is-text-value">Siap Diakses</div>
+                            </div>
+                            <div class="bento-kpi-footer">
+                                <span class="bento-pill-tag success"><i class="bi bi-archive"></i> Rekapan</span>
+                                <span>Proposal, nilai &amp; laporan</span>
+                            </div>
                         </a>
-                        <div class="collapse show ps-3 mt-1" id="menuKerjaPraktekDosen">
-                            <a href="/dosen/logbook" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook KP
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 3. BARIS 2: WIDGET BENTO BAWAH -->
+            <div class="row g-3">
+                <div class="col-lg-5">
+                    <div class="bento-widget-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <h5 class="bento-widget-title mb-0">Mahasiswa Bimbingan Aktif</h5>
+                                <p class="bento-widget-sub mb-0">Bimbingan Kerja Praktik yang sedang berjalan</p>
+                            </div>
+                            <span class="bento-pill-tag">{{ kp_aktif_count }} KP</span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle small mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Mahasiswa</th>
+                                        <th>Judul KP</th>
+                                        <th class="text-end">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if bimbingan %}
+                                        {% for m in bimbingan %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-semibold">{{ m.nama_mahasiswa }}</div>
+                                                <small class="text-muted">{{ m.npm }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="fw-medium">{{ m.judul_kp }}</div>
+                                                <small class="text-muted">{{ m.topik_kp }}</small>
+                                            </td>
+                                            <td class="text-end">
+                                                <a href="/dosen/logbook" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    Logbook
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-4">
+                                                <i class="bi bi-inbox fs-4 d-block mb-1" style="color: var(--dsn-blue);"></i>
+                                                Belum ada mahasiswa bimbingan KP aktif.
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="bento-widget-card">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="bento-widget-title mb-0">Fokus &amp; Prioritas</h5>
+                            <span class="bento-pill-tag orange">Prioritas</span>
+                        </div>
+
+                        {% if ta_pending > 0 %}
+                            <div class="reminder-headline">Tinjau {{ ta_pending }} Pengajuan Tugas Akhir</div>
+                            <p class="reminder-meta mb-3">
+                                Terdapat pengajuan pembimbing TA baru yang menunggu persetujuan agar proses bimbingan mahasiswa tidak tertunda.
+                            </p>
+                            <a href="/dosen/ta" class="btn-reminder-cta">
+                                <i class="bi bi-arrow-right-circle-fill"></i>
+                                <span>Buka Pengajuan TA</span>
                             </a>
-                            <a href="/dosen/jadwal_menguji" class="nav-link-custom rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Jadwal Menguji KP
+                        {% elif kp_masuk > 0 %}
+                            <div class="reminder-headline">Ada {{ kp_masuk }} Pengajuan Pembimbing KP</div>
+                            <p class="reminder-meta mb-3">
+                                Periksa proposal mahasiswa dan sesuaikan keputusan dengan ketersediaan kuota bimbingan Anda.
+                            </p>
+                            <button type="button" class="btn-reminder-cta border-0" data-bs-toggle="modal" data-bs-target="#modalPengajuanKP">
+                                <i class="bi bi-person-plus-fill"></i>
+                                <span>Tinjau Pengajuan KP</span>
+                            </button>
+                        {% else %}
+                            <div class="reminder-headline">Cek Logbook &amp; Jadwal Menguji</div>
+                            <p class="reminder-meta mb-3">
+                                Pastikan catatan bimbingan mahasiswa terverifikasi dan nilai sidang diinput maksimal 3 hari setelah pelaksanaan.
+                            </p>
+                            <a href="/dosen/logbook" class="btn-reminder-cta">
+                                <i class="bi bi-arrow-right-circle-fill"></i>
+                                <span>Kelola Logbook KP</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="bento-widget-card">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h5 class="bento-widget-title mb-0">Alur Layanan</h5>
+                            <a href="/dosen/arsip" class="btn-mini-pill"><i class="bi bi-archive"></i> Arsip</a>
+                        </div>
+
+                        <div class="bento-task-list">
+                            <a href="/dosen/logbook" class="bento-task-item">
+                                <div class="bento-task-icon blue">
+                                    <i class="bi bi-journal-check"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="bento-task-title text-truncate">1. Logbook KP</div>
+                                    <div class="bento-task-sub text-truncate">Verifikasi min. 6 sesi ACC</div>
+                                </div>
+                            </a>
+
+                            <a href="/dosen/jadwal_menguji" class="bento-task-item">
+                                <div class="bento-task-icon orange">
+                                    <i class="bi bi-calendar-check"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="bento-task-title text-truncate">2. Jadwal Menguji</div>
+                                    <div class="bento-task-sub text-truncate">Input nilai &amp; catatan revisi</div>
+                                </div>
+                            </a>
+
+                            <a href="/dosen/ta" class="bento-task-item">
+                                <div class="bento-task-icon blue">
+                                    <i class="bi bi-journal-richtext"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="bento-task-title text-truncate">3. Pengajuan TA</div>
+                                    <div class="bento-task-sub text-truncate">{{ ta_pending ~ ' menunggu respon' if ta_pending > 0 else 'Kelola bimbingan TA' }}</div>
+                                </div>
+                            </a>
+
+                            <a href="/dosen/arsip" class="bento-task-item">
+                                <div class="bento-task-icon orange">
+                                    <i class="bi bi-archive-fill"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="bento-task-title text-truncate">4. Arsip Bimbingan</div>
+                                    <div class="bento-task-sub text-truncate">Rekap judul, nilai &amp; berkas</div>
+                                </div>
                             </a>
                         </div>
                     </div>
-
-                    <!-- DROPDOWN TUGAS AKHIR (DENGAN BADGE NOTIFIKASI) -->
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuTugasAkhirDosen" role="button" aria-expanded="false" aria-controls="menuTugasAkhirDosen">
-                            <span class="d-flex align-items-center">
-                                <i class="bi bi-journal-richtext me-3 fs-5"></i> Tugas Akhir
-                                {% if pengajuan_ta_pending_count and pengajuan_ta_pending_count > 0 %}
-                                    <span class="badge bg-danger rounded-pill ms-2" style="font-size: 0.7rem;">{{ pengajuan_ta_pending_count }}</span>
-                                {% endif %}
-                            </span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse ps-3 mt-1" id="menuTugasAkhirDosen">
-                            <a href="/dosen/ta" class="nav-link-custom mb-1 rounded-3 py-2 d-flex align-items-center justify-content-between">
-                                <span><i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Pengajuan TA</span>
-                                {% if pengajuan_ta_pending_count and pengajuan_ta_pending_count > 0 %}
-                                    <span class="badge bg-danger rounded-circle p-1 me-2" style="width: 8px; height: 8px;"></span>
-                                {% endif %}
-                            </a>
-                            <a href="/dosen/ta/logbook" class="nav-link-custom rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook TA
-                            </a>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-            <!-- DROPDOWN ARSIP -->
-            <div class="mb-2 border-top border-light border-opacity-10 pt-2">
-                <a href="/dosen/arsip" class="nav-link-custom rounded-3 py-2 d-flex align-items-center">
-                    <i class="bi bi-archive-fill me-3 fs-5 text-secondary"></i> Arsip Bimbingan
-                </a>
-            </div>
-            <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto border-top border-light border-opacity-10">
-                <a href="/logout" class="nav-link-custom text-danger rounded-3 m-0 w-100 d-flex align-items-center">
-                    <i class="bi bi-box-arrow-right me-3 fs-5"></i> Logout
-                </a>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="main-content"><div class="page">
-        <div class="hero-banner position-relative overflow-hidden mb-4">
-            <canvas id="matrixCanvas" class="matrix-bg"></canvas>
-            <div class="hero-content d-flex justify-content-between align-items-center w-100">
-                <div>
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge-hero-outline">Dosen Informatika</span>
-                    </div>
-                    <h1 class="hero-title">Halo, <span class="text-warning">{{ session['nama'].split(' ')[0] }}</span>!</h1>
-                    <p class="hero-subtitle">Pantau aktivitas bimbingan mahasiswa dan jadwal pengujian Anda dengan mudah.</p>
-                </div>
-            </div>
-        </div>
-
-        {% include '_flash.html' %}
-        
-        <!-- ALERT PENGAJUAN TA PENDING -->
-        {% if pengajuan_ta_pending_count and pengajuan_ta_pending_count > 0 %}
-        <div class="alert alert-warning border-0 shadow-sm rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between" style="background: rgba(255, 193, 7, 0.15); border-left: 5px solid #ffc107 !important;">
-            <div class="d-flex align-items-center gap-3">
-                <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
-                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                </div>
-                <div>
-                    <h6 class="fw-bold text-dark mb-0">Menunggu Persetujuan Pengajuan TA</h6>
-                    <small class="text-secondary">Ada <strong>{{ pengajuan_ta_pending_count }} pengajuan TA baru</strong> yang membutuhkan respon Anda agar tidak dibatalkan otomatis oleh sistem.</small>
-                </div>
-            </div>
-            <!-- Link disesuaikan dengan route /dosen/ta -->
-            <a href="/dosen/ta" class="btn btn-warning text-dark fw-bold btn-sm px-3 py-2 rounded-3 text-nowrap">
-                Review Sekarang <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
-        {% endif %}
-        
-        <!-- KARTU STATISTIK RINGKAS -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="metric-mini-card">
-                    <div class="metric-icon-box bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
-                    <div><small class="text-secondary fw-semibold d-block">Mahasiswa KP</small><h4 class="fw-bold text-dark mb-0">{{ bimbingan | length if bimbingan else 0 }} Aktif</h4></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="metric-mini-card">
-                    <div class="metric-icon-box bg-info bg-opacity-10 text-info"><i class="bi bi-journal-bookmark-fill"></i></div>
-                    <div><small class="text-secondary fw-semibold d-block">Mahasiswa TA</small><h4 class="fw-bold text-dark mb-0">{{ stat_ta | default(0) }} Aktif</h4></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="metric-mini-card" style="border-left: 4px solid #f97316;">
-                    <div class="metric-icon-box bg-warning bg-opacity-10 text-dark-orange"><i class="bi bi-calendar-check-fill"></i></div>
-                    <div><small class="text-secondary fw-semibold d-block">Jadwal Menguji</small><h4 class="fw-bold text-dark mb-0">{{ stat_sidang | default(0) }} Mendatang</h4></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-4">
-            <div class="col-lg-8">
-                <!-- PANEL DAFTAR MAHASISWA BIMBINGAN AKTIF KP + LONCENG NOTIFIKASI -->
-                <div class="panel-modern mb-4">
-                    <div class="d-flex align-items-center justify-content-between mb-4">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3 fs-5"><i class="bi bi-people-fill"></i></div>
-                            <h5 class="fw-bold text-dark mb-0">Daftar Mahasiswa Bimbingan Aktif <span class="badge bg-primary ms-2 rounded-pill small">KP</span></h5>
-                        </div>
-
-                        <!-- TOMBOL LONCENG NOTIFIKASI (Hanya muncul jika ada pengajuan masuk) -->
-                        <!-- Tombol Lonceng Minimalis Bulat -->
-                        {% if pengajuan and pengajuan | length > 0 %}
-                        <button class="position-relative btn btn-light border rounded-circle p-2 d-flex align-items-center justify-content-center shadow-sm" style="width: 42px; height: 42px;" data-bs-toggle="modal" data-bs-target="#modalPengajuanKP" title="Ada {{ pengajuan | length }} pengajuan baru">
-                            <i class="bi bi-bell-fill text-primary fs-5"></i>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm" style="font-size: 0.65rem;">
-                                {{ pengajuan | length }}
-                                <span class="visually-hidden">unread notifications</span>
-                            </span>
-                        </button>
-                        {% endif %}
-
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle small mb-0">
-                            <thead class="table-light">
-                                <tr><th>Mahasiswa (NPM)</th><th>Judul Kerja Praktik</th><th>Topik / Keterangan</th><th>Aksi</th></tr>
-                            </thead>
-                            <tbody>
-                                {% if bimbingan %}
-                                    {% for m in bimbingan %}
-                                    <tr>
-                                        <td>
-                                            <div class="fw-semibold text-dark">{{ m.nama_mahasiswa }}</div>
-                                            <small class="text-muted">NPM: {{ m.npm }}</small>
-                                        </td>
-                                        <td>{{ m.judul_kp }}</td>
-                                        <td>{{ m.topik_kp }}</td>
-                                        <td>
-                                            <a href="/dosen/logbook" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                                <i class="bi bi-journal-text me-1"></i> Cek Logbook
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                {% else %}
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">
-                                            <i class="bi bi-info-circle fs-3 d-block text-secondary mb-2"></i>Belum ada mahasiswa bimbingan KP aktif saat ini.
-                                        </td>
-                                    </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PUSAT INFORMASI (KANAN) -->
-            <div class="col-lg-4">
-                <div class="widget-card">
-                    <div class="widget-header">
-                        <h6><i class="bi bi-info-circle text-dark-orange me-2"></i> Pusat Informasi</h6>
-                    </div>
-                    <ul class="list-unstyled mb-0 small text-secondary">
-                        <li class="mb-3 d-flex gap-2"><i class="bi bi-check2-circle text-primary mt-1"></i> Mohon pastikan merespon pengajuan TA Mahasiswa paling lambat 7 hari kerja.</li>
-                        <li class="mb-3 d-flex gap-2"><i class="bi bi-check2-circle text-primary mt-1"></i> Bimbingan KP maupun TA minimal dilakukan 6 kali sebelum sidang.</li>
-                        <li class="d-flex gap-2"><i class="bi bi-check2-circle text-primary mt-1"></i> Nilai akhir sidang wajib disubmit di sistem maksimal 3 hari setelah sidang berlangsung.</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div></div>
-
-    <!-- MODAL POPUP PENGAJUAN PEMBIMBING KP (DITIGER DARI TOMBOL LONCENG) -->
+    <!-- MODAL POPUP PENGAJUAN PEMBIMBING KP -->
     {% if pengajuan %}
     <div class="modal fade" id="modalPengajuanKP" tabindex="-1" aria-labelledby="modalPengajuanKPLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content rounded-4 border-0 shadow-lg">
                 <div class="modal-header border-0 pb-0 px-4 pt-4">
-                    <h5 class="modal-title fw-bold text-dark" id="modalPengajuanKPLabel"><i class="bi bi-person-plus-fill text-primary me-2"></i> Permintaan Pengajuan Pembimbing KP</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold" id="modalPengajuanKPLabel">
+                        <i class="bi bi-person-plus-fill me-2" style="color: var(--dsn-blue);"></i>Permintaan Pengajuan Pembimbing KP
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body px-4 py-3">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle small mb-0">
                             <thead class="table-light">
-                                <tr><th>Mahasiswa (NPM)</th><th>Judul KP</th><th>Prioritas</th><th>Proposal</th><th>Aksi</th></tr>
+                                <tr>
+                                    <th>Mahasiswa (NPM)</th>
+                                    <th>Judul KP</th>
+                                    <th>Prioritas</th>
+                                    <th>Proposal</th>
+                                    <th>Aksi</th>
+                                </tr>
                             </thead>
                             <tbody>
                                 {% for p in pengajuan %}
                                 <tr>
                                     <td>
-                                        <div class="fw-semibold text-dark">{{ p.nama_mahasiswa }}</div>
+                                        <div class="fw-semibold">{{ p.nama_mahasiswa }}</div>
                                         <small class="text-muted">NPM: {{ p.npm }}</small>
                                     </td>
                                     <td>{{ p.judul_kp }}</td>
                                     <td>
                                         {% if p.pilihan_aktif == 1 %}
-                                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">Utama (Ke-1)</span>
+                                            <span class="bento-pill-tag">Utama (Ke-1)</span>
                                         {% elif p.pilihan_aktif == 2 %}
-                                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Alternatif (Ke-2)</span>
+                                            <span class="bento-pill-tag orange">Alternatif (Ke-2)</span>
                                         {% elif p.pilihan_aktif == 3 %}
-                                            <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">Cadangan (Ke-3)</span>
+                                            <span class="bento-pill-tag">Cadangan (Ke-3)</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         {% if p.file_proposal %}
                                             <a href="/uploads/proposal/{{ p.file_proposal }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                                <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                                                <i class="bi bi-file-earmark-pdf me-1"></i>PDF
                                             </a>
                                         {% else %}
                                             <span class="text-muted">Tidak ada file</span>
@@ -303,8 +1696,8 @@
                                     </td>
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <a href="/dosen/pengajuan/{{ p.id_pengajuan }}/terima" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">Terima</a>
-                                            <a href="/dosen/pengajuan/{{ p.id_pengajuan }}/tolak" class="btn btn-sm btn-danger rounded-pill px-3 fw-bold">Tolak</a>
+                                            <a href="/dosen/pengajuan/{{ p.id_pengajuan }}/terima" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">Terima</a>
+                                            <a href="/dosen/pengajuan/{{ p.id_pengajuan }}/tolak" class="btn btn-sm btn-orange-accent rounded-pill px-3 fw-semibold">Tolak</a>
                                         </div>
                                     </td>
                                 </tr>
@@ -314,7 +1707,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 px-4 pb-4">
-                    <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -323,31 +1716,5 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const canvas = document.getElementById('matrixCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        function resizeCanvas() { canvas.width = canvas.parentElement.offsetWidth; canvas.height = canvas.parentElement.offsetHeight; }
-        resizeCanvas(); window.addEventListener('resize', resizeCanvas);
-        const characters = '01{}<>/=;$#@*DSN';
-        const fontSize = 12;
-        let columns = Math.floor(canvas.width / fontSize);
-        let drops = Array(columns).fill(1);
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = `${fontSize}px monospace`;
-            for (let i = 0; i < drops.length; i++) {
-                const text = characters.charAt(Math.floor(Math.random() * characters.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
-            }
-        }
-        setInterval(drawMatrix, 50);
-    });
-    </script>
 </body>
 </html>

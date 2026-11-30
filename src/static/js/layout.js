@@ -1,4 +1,4 @@
-/* Menu sidebar geser untuk layar kecil (role selain mahasiswa) */
+/* ===== Menu sidebar geser untuk layar kecil (fallback lama) ===== */
 (function () {
   var body = document.body;
   var toggle = document.getElementById("menuToggle");
@@ -14,58 +14,92 @@
   backdrop.addEventListener("click", function () { setOpen(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
 
-  // Tutup menu setelah salah satu tautan diklik
   document.querySelectorAll(".sidebar a").forEach(function (a) {
     a.addEventListener("click", function () { setOpen(false); });
   });
 
-  // Kalau layar dilebarkan (misal HP diputar), pastikan menu tertutup
   window.matchMedia("(min-width: 992px)").addEventListener("change", function (e) {
     if (e.matches) setOpen(false);
   });
 })();
 
+/* ===== Helper penyimpanan aman (anti error pada profil tertentu) ===== */
+function safeGetStorage(storage, key) {
+  try {
+    return storage ? storage.getItem(key) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function safeSetStorage(storage, key, value) {
+  try {
+    if (storage) storage.setItem(key, value);
+  } catch (e) {}
+}
+
+/* ===== Deteksi Role Aktif Berdasarkan Sidebar / URL ===== */
+function detectCurrentRole() {
+  const sidebar = document.getElementById("sidebar");
+  const path = window.location.pathname;
+  if ((sidebar && sidebar.classList.contains("sidebar-dosen")) || path.startsWith("/dosen") || path.startsWith("/dashboard/dosen")) {
+    return "dosen";
+  }
+  if ((sidebar && sidebar.classList.contains("sidebar-admin")) || path.startsWith("/admin") || path.startsWith("/dashboard/admin")) {
+    return "admin";
+  }
+  return "mahasiswa";
+}
+
 /* ===== Toast / pop up notifikasi ===== */
 (function () {
   window.showToast = function (message, type = "info") {
-      let container = document.querySelector(".toast-stack");
-      if (!container) {
-          container = document.createElement("div");
-          container.className = "toast-stack";
-          document.body.appendChild(container);
-      }
+    let container = document.querySelector(".toast-stack");
+    if (!container) {
+      container = document.createElement("div");
+      container.className = "toast-stack";
+      document.body.appendChild(container);
+    }
 
-      const icons = {
-          success: "bi-check-circle-fill",
-          danger: "bi-x-circle-fill",
-          warning: "bi-exclamation-triangle-fill",
-          info: "bi-info-circle-fill"
-      };
+    const icons = {
+      success: "bi-check-circle-fill",
+      danger: "bi-x-circle-fill",
+      warning: "bi-exclamation-triangle-fill",
+      info: "bi-info-circle-fill"
+    };
 
-      const toast = document.createElement("div");
-      toast.className = `toast-item toast-${type}`;
-      
-      toast.innerHTML = `
-          <i class="bi ${icons[type] || icons.info}"></i>
-          <div class="toast-text">${message}</div>
-          <button type="button" onclick="this.parentElement.remove()">&times;</button>
-      `;
+    const toast = document.createElement("div");
+    toast.className = `toast-item toast-${type}`;
 
-      container.appendChild(toast);
+    const iconEl = document.createElement("i");
+    iconEl.className = `bi ${icons[type] || icons.info}`;
 
-      setTimeout(() => {
-          toast.classList.add("out");
-          setTimeout(() => toast.remove(), 300);
-      }, 2000);
+    const textEl = document.createElement("div");
+    textEl.className = "toast-text";
+    textEl.textContent = message;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.innerHTML = "&times;";
+    closeBtn.addEventListener("click", () => toast.remove());
+
+    toast.append(iconEl, textEl, closeBtn);
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.classList.add("out");
+      setTimeout(() => toast.remove(), 300);
+    }, 2400);
   };
 
-  // Pesan flash dari server (lihat _flash.html)
   document.querySelectorAll("#flash-data span").forEach(function (s) {
     window.showToast(s.textContent.trim(), s.dataset.category);
   });
 
-  // Menu TA: kalau belum lulus KP, langsung pop up tanpa pindah halaman
-  var taLinks = document.querySelectorAll('.sidebar a[href^="/mahasiswa/ta/"]');
+  /* Cek kelulusan KP hanya pada halaman/sidebar Mahasiswa */
+  var taLinks = document.querySelectorAll(
+    '.sidebar:not(.sidebar-dosen):not(.sidebar-admin) a[href^="/mahasiswa/ta/"], #mobileBottomNav [data-tab="ta"][data-sheet="sheetTA"], #sheetTA a[href^="/mahasiswa/ta/"]'
+  );
   if (taLinks.length) {
     var kpLulus = null;
     fetch("/api/status-kp", { cache: "no-store", credentials: "same-origin" })
@@ -73,348 +107,484 @@
       .then(function (d) { if (d) kpLulus = d.lulus; })
       .catch(function () {});
 
-    taLinks.forEach(function (a) {
-      a.addEventListener("click", function (e) {
+    taLinks.forEach(function (el) {
+      el.addEventListener("click", function (e) {
         if (kpLulus !== false) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         window.showToast("Modul Tugas Akhir baru bisa diakses setelah Anda lulus Sidang Kerja Praktek (KP).", "danger");
-      });
+      }, true);
     });
   }
 })();
 
-/* ===== Animasi Matrix Hero Banner ===== */
-document.addEventListener('DOMContentLoaded', () => {
-    const canvas = document.getElementById('matrixCanvas');
-    if (!canvas) return;
+/* ===== Animasi SVG Track & Matrix Hero Banner ===== */
+document.addEventListener("DOMContentLoaded", () => {
+  const track = document.getElementById("spTrackFill");
+  if (track) {
+    const progressRatio = 0.75;
+    const totalLen = track.getTotalLength();
+    track.style.strokeDasharray = totalLen;
+    track.style.strokeDashoffset = totalLen;
 
-    const ctx = canvas.getContext('2d');
-    const characters = '011001010{}<>/=+$#@;*INF';
+    requestAnimationFrame(() => {
+      track.style.strokeDashoffset = totalLen * (1 - progressRatio);
+    });
+  }
+
+  const canvas = document.getElementById("matrixCanvas");
+  if (canvas && canvas.parentElement) {
+    const ctx = canvas.getContext("2d");
+    const characters = "011001010{}<>/=+$#@;*INF";
     const fontSize = 13;
     let columns = 0;
     let drops = [];
 
     function resizeCanvas() {
-        canvas.width = canvas.parentElement.offsetWidth;
-        canvas.height = canvas.parentElement.offsetHeight;
-        columns = Math.floor(canvas.width / fontSize);
-        drops = Array(columns).fill(1);
+      canvas.width = canvas.parentElement.offsetWidth;
+      canvas.height = canvas.parentElement.offsetHeight;
+      columns = Math.max(1, Math.floor(canvas.width / fontSize));
+      drops = Array(columns).fill(1);
     }
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener("resize", resizeCanvas);
 
     function drawMatrix() {
-          ctx.fillStyle = 'rgba(15, 27, 61, 0.2)';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(15, 27, 61, 0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          // Warna teks kode Biru Utama (#0284C7)
-          ctx.fillStyle = '#0284C7'; 
-          ctx.font = `${fontSize}px monospace`;
+      ctx.fillStyle = "#0284C7";
+      ctx.font = `${fontSize}px monospace`;
 
-          for (let i = 0; i < drops.length; i++) {
-              const text = characters.charAt(Math.floor(Math.random() * characters.length));
-              ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      for (let i = 0; i < drops.length; i++) {
+        const text = characters.charAt(Math.floor(Math.random() * characters.length));
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
 
-              if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                  drops[i] = 0;
-              }
-              drops[i]++;
-          }
-        }})
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 45);
+  }
+});
 
-/* ===== Sliding Sideline (Desktop) & Sliding Underline (Mobile) ===== */
-document.addEventListener('DOMContentLoaded', () => {
-    const sidebar = document.getElementById('sidebar');
-    const sidebarInner = sidebar ? sidebar.querySelector('.sidebar-inner') : null;
-    const sidebarMenu = sidebar ? sidebar.querySelector('.sidebar-menu') : null;
-    if (!sidebarInner || !sidebarMenu) return;
+/* ===== Sidebar Collapse, Theme Toggle, Quick Search & Mobile Bottom Nav ===== */
+document.addEventListener("DOMContentLoaded", () => {
+  const htmlEl = document.documentElement;
+  const sidebar = document.getElementById("sidebar");
+  const sidebarMenu = sidebar ? sidebar.querySelector(".sidebar-menu") : null;
+  const collapseBtn = document.getElementById("sidebarCollapseBtn");
+  const logoToggle = document.getElementById("sidebarLogoToggle");
+  const currentRole = detectCurrentRole();
+  const collapseStateKey = `sikap_open_collapses_${currentRole}`;
+  let isNavigating = false;
 
-    const collapseStateKey = 'sikap_open_collapses';
-    let isNavigating = false;
+  function persistSidebarCollapsed(isCollapsed) {
+    const val = isCollapsed ? "true" : "false";
+    safeSetStorage(window.localStorage, "mhsSidebarCollapsed", val);
+    safeSetStorage(window.localStorage, "dosenSidebarCollapsed", val);
+    safeSetStorage(window.localStorage, "adminSidebarCollapsed", val);
+  }
 
-    // 1. Elemen garis Mobile (Underline) & Desktop (Sideline)
-    const mobileUnderline = document.createElement('div');
-    mobileUnderline.className = 'sliding-underline d-md-none';
-    sidebarInner.appendChild(mobileUnderline);
+  function toggleSidebarCollapse(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (!sidebar) return;
+    const nextCollapsed = !htmlEl.classList.contains("sidebar-is-collapsed");
+    htmlEl.classList.toggle("sidebar-is-collapsed", nextCollapsed);
+    persistSidebarCollapsed(nextCollapsed);
+  }
 
-    const desktopSideline = document.createElement('div');
-    desktopSideline.className = 'sidebar-sliding-sideline d-none d-md-block';
-    sidebarMenu.appendChild(desktopSideline);
+  if (collapseBtn && sidebar) {
+    collapseBtn.addEventListener("click", toggleSidebarCollapse);
+  }
 
-    const mobileTabItems = [
-        sidebar.querySelector('.sidebar-menu > a[href*="dashboard"]'),
-        sidebar.querySelector('a[href="#menuKerjaPraktek"]'),
-        sidebar.querySelector('a[href="#menuTugasAkhir"]'),
-        sidebar.querySelector('.user-profile-link'),
-        document.getElementById('themeToggle'),
-        sidebar.querySelector('a[href="/logout"]')
-    ].filter(Boolean);
+  if (logoToggle && sidebar) {
+    logoToggle.addEventListener("click", toggleSidebarCollapse);
+    logoToggle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        toggleSidebarCollapse(e);
+      }
+    });
+  }
 
-    // 2. Simpan status buka/tutup setiap dropdown agar tetap bertahan saat pindah halaman
-    function saveCollapseStates() {
-        if (window.innerWidth < 768) return;
-        const openIds = Array.from(sidebarMenu.querySelectorAll('.collapse.show'))
-            .map(el => el.id)
-            .filter(Boolean);
-        sessionStorage.setItem(collapseStateKey, JSON.stringify(openIds));
+  function saveCollapseStates() {
+    if (!sidebarMenu || window.innerWidth < 768) return;
+    const openIds = Array.from(sidebarMenu.querySelectorAll(".collapse.show"))
+      .map((el) => el.id)
+      .filter(Boolean);
+    safeSetStorage(window.sessionStorage, collapseStateKey, JSON.stringify(openIds));
+  }
+
+  function restoreCollapseStates() {
+    if (!sidebar || window.innerWidth < 768) return;
+    let savedOpenIds = [];
+    try {
+      savedOpenIds = JSON.parse(safeGetStorage(window.sessionStorage, collapseStateKey) || "[]");
+    } catch (e) {
+      savedOpenIds = [];
+    }
+    savedOpenIds.forEach((id) => {
+      const colEl = document.getElementById(id);
+      const togEl = sidebar.querySelector(`[data-bs-target="#${id}"], a[href="#${id}"]`);
+      if (colEl) colEl.classList.add("show");
+      if (togEl) togEl.setAttribute("aria-expanded", "true");
+    });
+  }
+
+  function setActiveDesktopLink() {
+    if (!sidebar) return;
+    const path = window.location.pathname;
+    const allLinks = sidebar.querySelectorAll(".nav-link-custom");
+    if (!allLinks.length) return;
+
+    restoreCollapseStates();
+
+    const candidateLinks = Array.from(sidebar.querySelectorAll("a[href]")).filter((a) => {
+      const href = a.getAttribute("href");
+      return href && href !== "/" && !href.startsWith("#");
+    });
+
+    // Prioritaskan kecocokan persis, lalu prefix terpanjang (mis. /dosen/ta/12/terima -> /dosen/ta)
+    let matchedLink = candidateLinks.find((a) => path === a.getAttribute("href"));
+    if (!matchedLink) {
+      matchedLink = candidateLinks
+        .filter((a) => path.startsWith(a.getAttribute("href") + "/"))
+        .sort((a, b) => b.getAttribute("href").length - a.getAttribute("href").length)[0];
     }
 
-    // 3. Hitung & gerakkan Mobile Underline
-    function moveMobileUnderline(targetEl, instant = false) {
-        if (!targetEl || window.innerWidth >= 768) return;
-        const containerRect = sidebarInner.getBoundingClientRect();
-        const itemRect = targetEl.getBoundingClientRect();
-        const barWidth = Math.min(30, itemRect.width * 0.58);
-        const leftPos = (itemRect.left - containerRect.left) + (itemRect.width - barWidth) / 2;
+    if (matchedLink && matchedLink.classList.contains("nav-link-custom")) {
+      allLinks.forEach((el) => el.classList.remove("active"));
+      matchedLink.classList.add("active");
 
-        if (instant) mobileUnderline.style.transition = 'none';
-        mobileUnderline.style.width = `${barWidth}px`;
-        mobileUnderline.style.transform = `translateX(${leftPos}px)`;
-
-        if (instant) {
-            mobileUnderline.offsetHeight;
-            mobileUnderline.style.transition = '';
+      // Jika link berada di dalam submenu collapse, aktifkan & buka juga induknya
+      const parentCollapse = matchedLink.closest(".collapse");
+      if (parentCollapse && parentCollapse.id) {
+        parentCollapse.classList.add("show");
+        const parentToggle = sidebar.querySelector(
+          `[data-bs-target="#${parentCollapse.id}"], a[href="#${parentCollapse.id}"]`
+        );
+        if (parentToggle) {
+          parentToggle.classList.add("active");
+          parentToggle.setAttribute("aria-expanded", "true");
         }
-        sessionStorage.setItem('sikap_mobile_underline', JSON.stringify({ w: barWidth, x: leftPos }));
+      }
     }
+  }
 
-    // 4. Hitung & gerakkan Desktop Sideline
-    function moveDesktopSideline(targetEl, instant = false) {
-        if (!targetEl || window.innerWidth < 768) return;
+  if (sidebar) {
+    const allSidebarLinks = sidebar.querySelectorAll(".nav-link-custom");
+    const navLinksToDelay = sidebar.querySelectorAll(
+      'a[href^="/mahasiswa"]:not([data-bs-toggle="collapse"]), ' +
+      'a[href^="/dosen"]:not([data-bs-toggle="collapse"]), ' +
+      'a[href^="/admin"]:not([data-bs-toggle="collapse"]), ' +
+      'a[href^="/dashboard"]:not([data-bs-toggle="collapse"]), ' +
+      'a[href="/profil"]:not([data-bs-toggle="collapse"])'
+    );
 
-        const parentCollapse = targetEl.closest('.collapse');
-        if (parentCollapse && !parentCollapse.classList.contains('show') && !parentCollapse.classList.contains('collapsing')) {
-            const toggleBtn = sidebarMenu.querySelector(`[href="#${parentCollapse.id}"]`);
-            if (toggleBtn) targetEl = toggleBtn;
+    navLinksToDelay.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        if (e.defaultPrevented) return;
+        const targetUrl = link.getAttribute("href");
+        if (!targetUrl || e.ctrlKey || e.metaKey || e.shiftKey || targetUrl === window.location.pathname) {
+          return;
         }
 
-        const menuRect = sidebarMenu.getBoundingClientRect();
-        const itemRect = targetEl.getBoundingClientRect();
-        if (itemRect.height === 0) return;
-
-        const barHeight = Math.max(24, itemRect.height * 0.65);
-        const topPos = (itemRect.top - menuRect.top) + (itemRect.height - barHeight) / 2;
-        const leftPos = targetEl.classList.contains('sub-menu-link') ? 22 : 4;
-
-        if (instant) desktopSideline.style.transition = 'none';
-        desktopSideline.style.height = `${barHeight}px`;
-        desktopSideline.style.transform = `translate(${leftPos}px, ${topPos}px)`;
-
-        if (instant) {
-            desktopSideline.offsetHeight;
-            desktopSideline.style.transition = '';
-        }
-        sessionStorage.setItem('sikap_desktop_sideline', JSON.stringify({ h: barHeight, x: leftPos, y: topPos }));
-    }
-
-    // 5. Deteksi elemen aktif & pulihkan dropdown yang sebelumnya terbuka
-    function getActiveElements() {
-        const path = window.location.pathname;
-        const exactLink = Array.from(sidebar.querySelectorAll('a[href]')).find(a => {
-            const href = a.getAttribute('href');
-            return href && href !== '/' && !href.startsWith('#') && path === href;
-        });
-
-        let desktopTarget = exactLink || sidebarMenu.querySelector('.nav-link-custom.active');
-        let mobileTarget = exactLink;
-
-        if (window.innerWidth >= 768) {
-            const savedOpenIds = JSON.parse(sessionStorage.getItem(collapseStateKey) || '[]');
-            savedOpenIds.forEach(id => {
-                const colEl = document.getElementById(id);
-                const togEl = sidebar.querySelector(`a[href="#${id}"]`);
-                if (colEl) colEl.classList.add('show');
-                if (togEl) togEl.setAttribute('aria-expanded', 'true');
-            });
-        }
-
-        if (path.includes('/mahasiswa/ta')) {
-            mobileTarget = sidebar.querySelector('a[href="#menuTugasAkhir"]');
-            const taCollapse = document.getElementById('menuTugasAkhir');
-            const taToggle = sidebar.querySelector('a[href="#menuTugasAkhir"]');
-            if (taCollapse && window.innerWidth >= 768) {
-                taCollapse.classList.add('show');
-                if (taToggle) taToggle.setAttribute('aria-expanded', 'true');
-            }
-        } else if (path.includes('/mahasiswa/')) {
-            mobileTarget = sidebar.querySelector('a[href="#menuKerjaPraktek"]');
-            const kpCollapse = document.getElementById('menuKerjaPraktek');
-            const kpToggle = sidebar.querySelector('a[href="#menuKerjaPraktek"]');
-            if (kpCollapse && window.innerWidth >= 768) {
-                kpCollapse.classList.add('show');
-                if (kpToggle) kpToggle.setAttribute('aria-expanded', 'true');
-            }
-        } else if (path.includes('/profil')) {
-            mobileTarget = sidebar.querySelector('.user-profile-link');
-        }
-
+        e.preventDefault();
+        isNavigating = true;
         saveCollapseStates();
 
-        return {
-            desktop: desktopTarget || sidebarMenu.querySelector('a[href*="dashboard"]'),
-            mobile: mobileTarget || sidebarMenu.querySelector('a[href*="dashboard"]')
-        };
-    }
+        allSidebarLinks.forEach((el) => el.classList.remove("active"));
+        if (link.classList.contains("nav-link-custom")) {
+          link.classList.add("active");
+        }
 
-    // 6. Event klik menu & tahan reload sejenak agar animasi meluncur selesai dulu
-    const allSidebarLinks = sidebarMenu.querySelectorAll('.nav-link-custom');
-    const navLinksToDelay = sidebar.querySelectorAll('a[href^="/mahasiswa"], a[href^="/dashboard"], a[href="/profil"]');
+        setTimeout(() => {
+          window.location.href = targetUrl;
+        }, 180);
+      });
+    });
 
-    navLinksToDelay.forEach(link => {
-        link.addEventListener('click', (e) => {
-            if (e.defaultPrevented) return;
-            const targetUrl = link.getAttribute('href');
+    if (sidebarMenu) {
+      sidebarMenu.querySelectorAll('[data-bs-toggle="collapse"]').forEach((toggleEl) => {
+        toggleEl.addEventListener("click", (e) => {
+          const targetSelector = toggleEl.getAttribute("data-bs-target") || toggleEl.getAttribute("href");
+          const targetEl = targetSelector ? document.querySelector(targetSelector) : null;
+          if (!targetEl || typeof bootstrap === "undefined") return;
 
-            if (e.ctrlKey || e.metaKey || e.shiftKey || targetUrl === window.location.pathname) {
-                return;
-            }
+          const instance = bootstrap.Collapse.getOrCreateInstance(targetEl, { toggle: false });
 
+          if (window.innerWidth >= 768 && htmlEl.classList.contains("sidebar-is-collapsed")) {
             e.preventDefault();
             e.stopPropagation();
-            isNavigating = true;
-            saveCollapseStates();
 
-            allSidebarLinks.forEach(el => el.classList.remove('active'));
-            if (link.classList.contains('nav-link-custom')) {
-                link.classList.add('active');
-            }
+            htmlEl.classList.remove("sidebar-is-collapsed");
+            persistSidebarCollapsed(false);
 
-            if (window.innerWidth >= 768) {
-                moveDesktopSideline(link, false);
-            } else {
-                const mobileTarget = targetUrl.includes('/mahasiswa/ta')
-                    ? sidebar.querySelector('a[href="#menuTugasAkhir"]')
-                    : targetUrl.includes('/mahasiswa/')
-                    ? sidebar.querySelector('a[href="#menuKerjaPraktek"]')
-                    : link;
-
-                mobileTabItems.forEach(el => el.classList.remove('active'));
-                if (mobileTarget) {
-                    mobileTarget.classList.add('active');
-                    moveMobileUnderline(mobileTarget, false);
-                }
-            }
-
-            setTimeout(() => {
-                window.location.href = targetUrl;
-            }, 380);
-        });
-    });
-
-    // Klik dropdown accordion tanpa pindah halaman
-    allSidebarLinks.forEach(link => {
-        if (link.hasAttribute('data-bs-toggle')) {
-            link.addEventListener('click', (e) => {
-                if (isNavigating) {
-                    e.preventDefault();
-                    return;
-                }
-                const targetId = link.getAttribute('href');
-                const targetCollapse = targetId ? document.querySelector(targetId) : null;
-                const hasActiveChild = targetCollapse && targetCollapse.querySelector('.nav-link-custom.active');
-
-                if (!hasActiveChild) {
-                    moveDesktopSideline(link, false);
-                }
+            requestAnimationFrame(() => {
+              instance.show();
+              toggleEl.setAttribute("aria-expanded", "true");
+              saveCollapseStates();
             });
+          }
+        });
+      });
+
+      sidebarMenu.querySelectorAll(".collapse").forEach((collapseEl) => {
+        collapseEl.addEventListener("show.bs.collapse", (e) => {
+          if (isNavigating) e.preventDefault();
+        });
+        collapseEl.addEventListener("shown.bs.collapse", () => {
+          const tog = sidebar.querySelector(`[data-bs-target="#${collapseEl.id}"], a[href="#${collapseEl.id}"]`);
+          if (tog) tog.setAttribute("aria-expanded", "true");
+          saveCollapseStates();
+        });
+        collapseEl.addEventListener("hidden.bs.collapse", () => {
+          const tog = sidebar.querySelector(`[data-bs-target="#${collapseEl.id}"], a[href="#${collapseEl.id}"]`);
+          if (tog) tog.setAttribute("aria-expanded", "false");
+          saveCollapseStates();
+        });
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      if (window.innerWidth < 768 && !sidebar.contains(e.target) && sidebarMenu) {
+        sidebarMenu.querySelectorAll(".collapse.show").forEach((openCol) => {
+          const bsCol = typeof bootstrap !== "undefined" ? bootstrap.Collapse.getInstance(openCol) : null;
+          if (bsCol) bsCol.hide();
+          else openCol.classList.remove("show");
+        });
+      }
+    });
+  }
+
+  setActiveDesktopLink();
+
+  /* ===== Theme Toggle (Desktop & Mobile) ===== */
+  const themeToggleBtn = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeText = document.getElementById("themeText");
+  const mobileThemeBtn = document.getElementById("mobileThemeToggle");
+  const mobileThemeIcon = document.getElementById("mobileThemeIcon");
+  const mobileThemeText = document.getElementById("mobileThemeText");
+
+  function syncThemeLabel(theme) {
+    if (themeText) {
+      if (window.innerWidth < 768) {
+        themeText.textContent = "Tema";
+      } else {
+        themeText.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      }
+    }
+  }
+
+  function updateThemeUI(theme) {
+    if (theme === "dark") {
+      if (themeIcon) themeIcon.className = "bi bi-sun-fill text-warning";
+      if (mobileThemeIcon) mobileThemeIcon.className = "bi bi-sun-fill";
+      if (mobileThemeText) mobileThemeText.textContent = "Ganti ke Light Mode";
+    } else {
+      if (themeIcon) themeIcon.className = "bi bi-moon-fill";
+      if (mobileThemeIcon) mobileThemeIcon.className = "bi bi-moon-stars-fill";
+      if (mobileThemeText) mobileThemeText.textContent = "Aktifkan Dark Mode";
+    }
+    syncThemeLabel(theme);
+  }
+
+  function applyTheme(theme) {
+    const nextTheme = theme === "dark" ? "dark" : "light";
+    htmlEl.setAttribute("data-bs-theme", nextTheme);
+    safeSetStorage(window.localStorage, "theme", nextTheme);
+    updateThemeUI(nextTheme);
+  }
+
+  function toggleTheme(e) {
+    if (e) e.preventDefault();
+    const current = htmlEl.getAttribute("data-bs-theme") === "dark" ? "dark" : "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  }
+
+  updateThemeUI(htmlEl.getAttribute("data-bs-theme") || "light");
+  if (themeToggleBtn) themeToggleBtn.addEventListener("click", toggleTheme);
+  if (mobileThemeBtn) mobileThemeBtn.addEventListener("click", toggleTheme);
+
+  /* ===== Pencarian Cepat Topbar Berdasarkan Role (Ctrl + K) ===== */
+  const quickMenusByRole = {
+    mahasiswa: [
+      { label: "Dashboard Beranda", url: "/dashboard/mahasiswa", tag: "Utama" },
+      { label: "Pengajuan Pembimbing KP", url: "/mahasiswa/pengajuan", tag: "KP" },
+      { label: "Logbook Bimbingan KP", url: "/mahasiswa/logbook", tag: "KP" },
+      { label: "Pendaftaran Sidang KP", url: "/mahasiswa/sidang", tag: "KP" },
+      { label: "Pengajuan Tugas Akhir (TA)", url: "/mahasiswa/ta/pengajuan", tag: "TA" },
+      { label: "Logbook Bimbingan TA", url: "/mahasiswa/ta/logbook", tag: "TA" },
+      { label: "Profil & Pengaturan Akun", url: "/profil", tag: "Akun" }
+    ],
+    dosen: [
+      { label: "Dashboard Dosen", url: "/dashboard/dosen", tag: "Utama" },
+      { label: "Logbook Bimbingan KP", url: "/dosen/logbook", tag: "KP" },
+      { label: "Jadwal Menguji KP", url: "/dosen/jadwal_menguji", tag: "KP" },
+      { label: "Pengajuan & Bimbingan TA", url: "/dosen/ta", tag: "TA" },
+      { label: "Validasi Logbook TA", url: "/dosen/ta/logbook", tag: "TA" },
+      { label: "Jadwal Menguji TA", url: "/dosen/ta/menguji", tag: "TA" },
+      { label: "Arsip Bimbingan Mahasiswa", url: "/dosen/arsip", tag: "Arsip" },
+      { label: "Profil & Pengaturan Akun", url: "/profil", tag: "Akun" }
+    ],
+    admin: [
+      { label: "Dashboard Admin", url: "/dashboard/admin", tag: "Utama" },
+      { label: "Manajemen Pengguna & Akun", url: "/admin/users", tag: "Master" },
+      { label: "Plotting & Kuota Pembimbing", url: "/admin/plotting", tag: "KP & TA" },
+      { label: "Penjadwalan Sidang & Penguji", url: "/admin/jadwal", tag: "Sidang" },
+      { label: "Rekapitulasi & Arsip Nilai", url: "/admin/arsip", tag: "Laporan" },
+      { label: "Profil & Pengaturan Akun", url: "/profil", tag: "Akun" }
+    ]
+  };
+
+  const quickMenus = quickMenusByRole[currentRole] || quickMenusByRole.mahasiswa;
+  const searchInput = document.getElementById("topbarQuickSearch");
+  const searchResults = document.getElementById("topbarSearchResults");
+
+  function renderQuickResults(keyword) {
+    if (!searchResults) return;
+    const q = keyword.trim().toLowerCase();
+    const filtered = quickMenus.filter(
+      (m) => m.label.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q)
+    );
+    if (filtered.length === 0) {
+      searchResults.innerHTML = '<div class="px-3 py-2 small text-muted">Menu tidak ditemukan</div>';
+    } else {
+      searchResults.innerHTML = filtered
+        .map(
+          (m) => `<a href="${m.url}" class="search-result-item">
+            <span>${m.label}</span>
+            <span class="badge bg-primary bg-opacity-10 text-primary">${m.tag}</span>
+          </a>`
+        )
+        .join("");
+    }
+    searchResults.classList.add("show");
+  }
+
+  if (searchInput && searchResults) {
+    searchInput.addEventListener("focus", () => renderQuickResults(searchInput.value));
+    searchInput.addEventListener("input", () => renderQuickResults(searchInput.value));
+    document.addEventListener("click", (e) => {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.remove("show");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+  }
+
+  /* ===== Mobile Bottom Nav & Bottom Sheet (Mahasiswa, Dosen & Admin) ===== */
+  const bottomNav = document.getElementById("mobileBottomNav");
+  const indicator = document.getElementById("mTabIndicator");
+  const backdrop = document.getElementById("mobileSheetBackdrop");
+  const sheets = document.querySelectorAll(".mobile-bottom-sheet");
+  const tabItems = bottomNav ? bottomNav.querySelectorAll(".m-tab-item") : [];
+
+  function getDefaultTab() {
+    if (!bottomNav) return null;
+    const path = window.location.pathname;
+
+    if (path.includes("/profil")) {
+      return bottomNav.querySelector('[data-tab="akun"]');
+    }
+
+    if (currentRole === "dosen") {
+      if (path.startsWith("/dosen/ta") || path.startsWith("/dosen/arsip")) {
+        return bottomNav.querySelector('[data-tab="ta"]');
+      }
+      if (path.startsWith("/dosen/logbook") || path.startsWith("/dosen/jadwal_menguji")) {
+        return bottomNav.querySelector('[data-tab="kp"]');
+      }
+      return bottomNav.querySelector('[data-tab="beranda"]');
+    }
+
+    if (currentRole === "admin") {
+      if (path.startsWith("/admin/users") || path.startsWith("/admin/master")) {
+        return bottomNav.querySelector('[data-tab="master"]');
+      }
+      if (path.startsWith("/admin/")) {
+        return bottomNav.querySelector('[data-tab="akademik"]');
+      }
+      return bottomNav.querySelector('[data-tab="beranda"]');
+    }
+
+    if (path.includes("/mahasiswa/ta")) return bottomNav.querySelector('[data-tab="ta"]');
+    if (path.includes("/mahasiswa/")) return bottomNav.querySelector('[data-tab="kp"]');
+    return bottomNav.querySelector('[data-tab="beranda"]');
+  }
+
+  function moveIndicator(tabEl, instant = false) {
+    if (!tabEl || !indicator || !bottomNav) return;
+    const navRect = bottomNav.getBoundingClientRect();
+    const tabRect = tabEl.getBoundingClientRect();
+    if (tabRect.width === 0) return;
+    const left = (tabRect.left - navRect.left) + (tabRect.width - 28) / 2;
+    if (instant) indicator.style.transition = "none";
+    indicator.style.transform = `translateX(${left}px)`;
+    if (instant) {
+      indicator.offsetHeight;
+      indicator.style.transition = "";
+    }
+  }
+
+  function setActiveTab(tabEl, instant = false) {
+    tabItems.forEach((t) => t.classList.remove("active"));
+    if (tabEl) {
+      tabEl.classList.add("active");
+      moveIndicator(tabEl, instant);
+    }
+  }
+
+  function closeAllSheets(restoreDefault = true) {
+    sheets.forEach((s) => s.classList.remove("show"));
+    if (backdrop) backdrop.classList.remove("show");
+    if (restoreDefault) setActiveTab(getDefaultTab(), false);
+  }
+
+  if (bottomNav) {
+    tabItems.forEach((tab) => {
+      tab.addEventListener("click", (e) => {
+        if (e.defaultPrevented) return;
+        const targetSheetId = tab.getAttribute("data-sheet");
+        if (!targetSheetId) {
+          closeAllSheets(false);
+          setActiveTab(tab, false);
+          return;
         }
-
-    });
-
-    mobileTabItems.forEach(item => {
-        item.addEventListener('click', () => {
-            if (window.innerWidth < 768 && !item.getAttribute('href')?.startsWith('/')) {
-                mobileTabItems.forEach(el => el.classList.remove('active'));
-                item.classList.add('active');
-                moveMobileUnderline(item, false);
-            }
-        });
-    });
-
-    // 7. Ikuti pergerakan dropdown per frame agar sideline tidak patah-patah
-    sidebarMenu.querySelectorAll('.collapse').forEach(collapseEl => {
-        let rafId = null;
-        const trackCollapse = () => {
-            if (!isNavigating) {
-                const activeItem = sidebarMenu.querySelector('.nav-link-custom.active') || getActiveElements().desktop;
-                moveDesktopSideline(activeItem, true);
-            }
-            rafId = requestAnimationFrame(trackCollapse);
-        };
-
-        collapseEl.addEventListener('show.bs.collapse', (e) => {
-            if (isNavigating) { e.preventDefault(); return; }
-            rafId = requestAnimationFrame(trackCollapse);
-        });
-        collapseEl.addEventListener('hide.bs.collapse', (e) => {
-            if (isNavigating) { e.preventDefault(); return; }
-            rafId = requestAnimationFrame(trackCollapse);
-        });
-        collapseEl.addEventListener('shown.bs.collapse', () => {
-            cancelAnimationFrame(rafId);
-            saveCollapseStates();
-            if (!isNavigating) {
-                const activeItem = sidebarMenu.querySelector('.nav-link-custom.active') || getActiveElements().desktop;
-                moveDesktopSideline(activeItem, false);
-            }
-        });
-        collapseEl.addEventListener('hidden.bs.collapse', () => {
-            cancelAnimationFrame(rafId);
-            saveCollapseStates();
-            if (!isNavigating) {
-                const activeItem = sidebarMenu.querySelector('.nav-link-custom.active') || getActiveElements().desktop;
-                moveDesktopSideline(activeItem, false);
-            }
-        });
-    });
-
-    // 8. Singkatkan label tema di HP
-    const themeText = document.getElementById('themeText');
-    const syncThemeLabel = () => {
-        if (!themeText) return;
-        if (window.innerWidth < 768) {
-            themeText.textContent = 'Tema';
+        e.preventDefault();
+        const targetSheet = document.getElementById(targetSheetId);
+        const isOpen = targetSheet && targetSheet.classList.contains("show");
+        closeAllSheets(false);
+        if (!isOpen && targetSheet) {
+          targetSheet.classList.add("show");
+          if (backdrop) backdrop.classList.add("show");
+          setActiveTab(tab, false);
         } else {
-            const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
-            themeText.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+          setActiveTab(getDefaultTab(), false);
         }
-    };
-
-    const themeBtn = document.getElementById('themeToggle');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', () => setTimeout(syncThemeLabel, 10));
-    }
-
-    // 9. Inisialisasi posisi awal langsung terkunci rapi di halaman baru
-    const initial = getActiveElements();
-    if (initial.desktop) {
-        allSidebarLinks.forEach(el => el.classList.remove('active'));
-        initial.desktop.classList.add('active');
-        moveDesktopSideline(initial.desktop, true);
-    }
-    if (initial.mobile) {
-        mobileTabItems.forEach(el => el.classList.remove('active'));
-        initial.mobile.classList.add('active');
-        moveMobileUnderline(initial.mobile, true);
-    }
-    syncThemeLabel();
-
-    window.addEventListener('resize', () => {
-        const current = getActiveElements();
-        moveDesktopSideline(sidebarMenu.querySelector('.nav-link-custom.active') || current.desktop, true);
-        moveMobileUnderline(current.mobile, true);
-        syncThemeLabel();
+      });
     });
 
-    // Tutup popup submenu KP/TA di mobile saat tap di luar area sidebar
-    document.addEventListener('click', (e) => {
-        if (window.innerWidth < 768 && !sidebar.contains(e.target)) {
-            sidebarMenu.querySelectorAll('.collapse.show').forEach(openCol => {
-                const bsCol = bootstrap.Collapse.getInstance(openCol);
-                if (bsCol) bsCol.hide();
-                else openCol.classList.remove('show');
-            });
-        }
-    });
+    if (backdrop) backdrop.addEventListener("click", () => closeAllSheets(true));
+    setActiveTab(getDefaultTab(), true);
+  }
+
+  window.addEventListener("resize", () => {
+    syncThemeLabel(htmlEl.getAttribute("data-bs-theme") || "light");
+    if (bottomNav) {
+      const active = bottomNav.querySelector(".m-tab-item.active");
+      moveIndicator(active || getDefaultTab(), true);
+    }
+  });
 });

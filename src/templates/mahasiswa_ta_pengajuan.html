@@ -4,412 +4,937 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengajuan Tugas Akhir - SIKAP</title>
-    
+
     <script>
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            if (localStorage.getItem('mhsSidebarCollapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            }
+        })();
     </script>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
     <style>
-        .card-modern-v2 {
-            background: #ffffff;
-            border-radius: 20px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
-            overflow: hidden;
+        :root {
+            --mhs-blue: #0284C7;
+            --mhs-blue-hover: #0369a1;
+            --mhs-blue-light: #38bdf8;
+            --mhs-orange: #D9541E;
+            --mhs-orange-hover: #b84315;
+            --mhs-orange-light: #ff8c5a;
+            --mhs-navy: #0F1B3D;
+            --mhs-white: #FFFFFF;
+            --bento-bg: #E7EDF5;
+            --bento-border: #CBD5E1;
+            --outer-gap: 12px;
+            --sidebar-w: 248px;
+            --sidebar-w-mini: 72px;
         }
-        .upload-field-card {
-            background: #f8fafc;
-            border: 1px dashed #cbd5e1;
-            border-radius: 14px;
-            padding: 1.25rem;
-            transition: all 0.2s ease;
+
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
-        .upload-field-card:hover {
-            border-color: #0d6efd;
-            background: #ffffff;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.06);
+
+        body, .main-content, .page {
+            background-color: var(--bento-bg) !important;
+            background-image: none !important;
         }
-        .icon-avatar-lg {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
+
+        #sidebar.sidebar-mahasiswa {
+            position: fixed !important;
+            top: var(--outer-gap) !important;
+            left: var(--outer-gap) !important;
+            bottom: var(--outer-gap) !important;
+            height: calc(100vh - (var(--outer-gap) * 2)) !important;
+            width: var(--sidebar-w) !important;
+            min-width: var(--sidebar-w) !important;
+            max-width: var(--sidebar-w) !important;
+            background: var(--mhs-navy) !important;
+            border: 1px solid rgba(56, 189, 248, 0.16) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 36px -10px rgba(9, 17, 39, 0.35) !important;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            overflow-x: hidden !important;
+            z-index: 1030;
+        }
+
+        .main-content {
+            margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+            min-height: 100vh;
+            padding: 0 !important;
+            transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        .sidebar-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0.9rem 0.9rem 1rem;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 0.4rem;
+        }
+
+        .sidebar-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+            min-width: 0;
+            background: none !important;
+            -webkit-background-clip: border-box !important;
+            background-clip: border-box !important;
+        }
+
+        .sidebar-logo-box {
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(2, 132, 199, 0.22);
+            border: 1px solid rgba(56, 189, 248, 0.45);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
             flex-shrink: 0;
+            overflow: hidden;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
         }
-        /* Dropdown Sidebar Style */
-        .sidebar-menu .collapse .nav-link-custom {
-            color: rgba(255, 255, 255, 0.75) !important;
+
+        .sidebar-logo-box:hover {
+            background: rgba(2, 132, 199, 0.35);
+            border-color: rgba(56, 189, 248, 0.75);
+            transform: scale(1.04);
+        }
+
+        .sidebar-brand-text {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand-text span {
+            color: var(--mhs-blue-light) !important;
+            -webkit-text-fill-color: var(--mhs-blue-light) !important;
+            font-weight: 700;
             font-size: 0.88rem;
         }
-        .sidebar-menu .collapse .nav-link-custom:hover {
-            color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.08) !important;
+
+        .btn-sidebar-collapse {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.72);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
         }
+
+        .btn-sidebar-collapse:hover {
+            background: rgba(2, 132, 199, 0.24);
+            color: #FFFFFF;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .sidebar-section-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0.7rem 0.85rem 0.35rem;
+            white-space: nowrap;
+        }
+
+        .sidebar-menu-item-wrap {
+            position: relative;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            padding: 0.62rem 0.85rem !important;
+            margin-bottom: 0.2rem !important;
+            border-radius: 10px !important;
+            color: rgba(255, 255, 255, 0.74) !important;
+            font-size: 0.88rem !important;
+            font-weight: 500 !important;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom i.menu-main-icon {
+            margin-right: 0.75rem !important;
+            flex-shrink: 0;
+            opacity: 0.88;
+            display: inline-flex !important;
+            visibility: visible !important;
+            font-size: 1.1rem !important;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #FFFFFF !important;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom.active {
+            background: rgba(2, 132, 199, 0.14) !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--mhs-blue-light);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom.active i.menu-main-icon {
+            color: var(--mhs-blue-light) !important;
+            opacity: 1;
+        }
+
+        #sidebar.sidebar-mahasiswa .sidebar-sliding-sideline {
+            display: none !important;
+        }
+
+        .sidebar-count-pill {
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+            background: rgba(2, 132, 199, 0.18);
+            color: var(--mhs-blue-light);
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .sidebar-count-pill.orange {
+            background: rgba(217, 84, 30, 0.2);
+            color: #ff9f75;
+        }
+
+        .sidebar-mini-dot {
+            display: none;
+            position: absolute;
+            top: 6px;
+            right: 14px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--mhs-blue-light);
+        }
+
+        .sidebar-mini-dot.orange {
+            background: var(--mhs-orange-light);
+        }
+
+        .sidebar-menu .collapse .nav-link-custom {
+            padding: 0.48rem 0.75rem !important;
+            font-size: 0.83rem !important;
+            color: rgba(255, 255, 255, 0.68) !important;
+        }
+
         [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
             transform: rotate(180deg);
         }
-        .transition-icon {
-            transition: transform 0.3s ease;
-        }
-        .cursor-pointer { cursor: pointer; }
 
-        /* ==========================================
-           DARK MODE STYLING SIKAP
-           ========================================== */
-        [data-bs-theme="dark"] body, 
-        [data-bs-theme="dark"] .main-content, 
+        .transition-icon {
+            transition: transform 0.25s ease;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        @media (min-width: 768px) {
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa {
+                width: var(--sidebar-w-mini) !important;
+                min-width: var(--sidebar-w-mini) !important;
+                max-width: var(--sidebar-w-mini) !important;
+            }
+
+            html.sidebar-is-collapsed .main-content {
+                margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important;
+                width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important;
+            }
+
+            html.sidebar-is-collapsed .sidebar-top-row {
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                padding: 0.9rem 0.25rem 0.75rem;
+                gap: 0.55rem;
+            }
+
+            html.sidebar-is-collapsed .sidebar-brand-text,
+            html.sidebar-is-collapsed .sidebar-hide-mini,
+            html.sidebar-is-collapsed .sidebar-section-label,
+            html.sidebar-is-collapsed .sidebar-count-pill,
+            html.sidebar-is-collapsed .transition-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapse,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapse.show,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapsing {
+                display: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu-item-wrap {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 44px !important;
+                height: 44px !important;
+                min-width: 44px !important;
+                max-width: 44px !important;
+                padding: 0 !important;
+                margin: 0.25rem auto !important;
+                border-radius: 12px !important;
+                overflow: visible !important;
+                transform: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom.active {
+                background: rgba(2, 132, 199, 0.28) !important;
+                box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+                width: 44px !important;
+                height: 44px !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom.active::before,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom::after {
+                display: none !important;
+                content: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom i.menu-main-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom .menu-main-icon {
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 1.15rem !important;
+                line-height: 1 !important;
+                display: inline-flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            html.sidebar-is-collapsed .sidebar-mini-dot {
+                display: block;
+                top: 4px;
+                right: 12px;
+                width: 7px;
+                height: 7px;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa > .sidebar-inner > div:last-child {
+                display: flex;
+                justify-content: center;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+        }
+
+        .mhs-topbar {
+            position: sticky;
+            top: var(--outer-gap);
+            z-index: 1020;
+            margin: var(--outer-gap) var(--outer-gap) 0 0;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--bento-border);
+            border-radius: 18px;
+            padding: 0.72rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 6px 20px -8px rgba(15, 27, 61, 0.09);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .topbar-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            color: var(--mhs-navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .topbar-icon-btn:hover {
+            border-color: var(--mhs-blue);
+            color: var(--mhs-blue);
+        }
+
+        .topbar-profile-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            text-decoration: none;
+        }
+
+        .topbar-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .topbar-avatar-initial {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--mhs-navy), var(--mhs-blue));
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar-user-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--mhs-navy);
+            line-height: 1.15;
+            max-width: 155px;
+        }
+
+        .topbar-user-sub {
+            font-size: 0.68rem;
+            color: #64748b;
+            line-height: 1.1;
+        }
+
+        .mhs-content-inner {
+            padding: 1.25rem var(--outer-gap) 2rem 0;
+        }
+
+        @media (max-width: 767.98px) {
+            #sidebar.sidebar-mahasiswa {
+                display: none !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            .mhs-topbar {
+                margin: 0.6rem 0.85rem 0;
+                padding: 0.65rem 0.85rem;
+            }
+
+            .topbar-user-info {
+                display: none !important;
+            }
+
+            .mhs-content-inner {
+                padding: 0.9rem 0.85rem 2rem;
+            }
+        }
+
+        .bento-header-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            color: var(--mhs-navy);
+            line-height: 1.15;
+        }
+
+        .bento-header-sub {
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .bento-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            background: rgba(2, 132, 199, 0.12);
+            color: var(--mhs-blue);
+        }
+
+        .bento-pill-tag.orange {
+            border-color: rgba(217, 84, 30, 0.35);
+            background: rgba(217, 84, 30, 0.12);
+            color: var(--mhs-orange);
+        }
+
+        .card-modern-v2 {
+            background: var(--mhs-white);
+            border-radius: 22px;
+            border: 1px solid var(--bento-border);
+            box-shadow:
+                0 1px 2px rgba(15, 27, 61, 0.04),
+                0 8px 20px -6px rgba(15, 27, 61, 0.08);
+            overflow: hidden;
+        }
+
+        .upload-field-card {
+            background: #f8fafc;
+            border: 1px dashed var(--bento-border);
+            border-radius: 16px;
+            padding: 1.15rem;
+            transition: all 0.2s ease;
+        }
+
+        .upload-field-card:hover {
+            border-color: var(--mhs-blue);
+            background: var(--mhs-white);
+        }
+
+        .icon-avatar-lg {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .icon-box-blue {
+            background-color: rgba(2, 132, 199, 0.12);
+            color: var(--mhs-blue);
+        }
+
+        .icon-box-orange {
+            background-color: rgba(217, 84, 30, 0.12);
+            color: var(--mhs-orange);
+        }
+
+        .text-orange-accent {
+            color: var(--mhs-orange) !important;
+        }
+
+        .page .text-primary {
+            color: var(--mhs-blue) !important;
+        }
+
+        .page .btn-primary {
+            background-color: var(--mhs-blue) !important;
+            border-color: var(--mhs-blue) !important;
+        }
+
+        .page .btn-primary:hover {
+            background-color: var(--mhs-blue-hover) !important;
+            border-color: var(--mhs-blue-hover) !important;
+        }
+
+        .dospem-slot-card {
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            padding: 1.15rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .dospem-slot-card:hover {
+            border-color: var(--mhs-blue);
+        }
+
+        [data-bs-theme="dark"] body,
+        [data-bs-theme="dark"] .main-content,
         [data-bs-theme="dark"] .page {
-            background-color: #0f172a !important; 
-            color: #f8fafc !important;
+            background-color: #091127 !important;
+            background-image: none !important;
+            color: var(--mhs-white) !important;
+        }
+
+        [data-bs-theme="dark"] .mhs-topbar {
+            background: rgba(15, 27, 61, 0.88);
+            border-color: rgba(56, 189, 248, 0.18);
+        }
+
+        [data-bs-theme="dark"] .topbar-icon-btn,
+        [data-bs-theme="dark"] .topbar-profile-pill {
+            background: #091127 !important;
+            border-color: rgba(56, 189, 248, 0.24) !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-user-name,
+        [data-bs-theme="dark"] .bento-header-title,
+        [data-bs-theme="dark"] .text-dark {
+            color: var(--mhs-white) !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-user-sub,
+        [data-bs-theme="dark"] .bento-header-sub,
+        [data-bs-theme="dark"] .text-muted,
+        [data-bs-theme="dark"] .text-secondary {
+            color: rgba(255, 255, 255, 0.72) !important;
         }
 
         [data-bs-theme="dark"] .card-modern-v2 {
-            background-color: #1e293b !important;
-            border-color: rgba(255, 255, 255, 0.1) !important;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.2) !important;
+            background-color: var(--mhs-navy) !important;
+            border-color: rgba(2, 132, 199, 0.25) !important;
         }
 
         [data-bs-theme="dark"] .upload-field-card,
+        [data-bs-theme="dark"] .dospem-slot-card,
         [data-bs-theme="dark"] .p-3.bg-light.rounded-3.border {
-            background: #0f172a !important;
-            border-color: rgba(255, 255, 255, 0.1) !important;
+            background: #091127 !important;
+            border-color: rgba(2, 132, 199, 0.28) !important;
         }
 
-        [data-bs-theme="dark"] .upload-field-card:hover {
-            background: #1e293b !important;
-            border-color: #38bdf8 !important;
+        [data-bs-theme="dark"] .page .text-primary {
+            color: var(--mhs-blue-light) !important;
         }
 
-        [data-bs-theme="dark"] .text-dark { color: #f1f5f9 !important; }
-        [data-bs-theme="dark"] .text-muted,
-        [data-bs-theme="dark"] .text-secondary { color: #94a3b8 !important; }
-        [data-bs-theme="dark"] .border-bottom { border-bottom-color: rgba(255, 255, 255, 0.1) !important; }
-
-        html, body, .card-modern-v2, .upload-field-card, .main-content {
-            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        [data-bs-theme="dark"] .text-orange-accent {
+            color: var(--mhs-orange-light) !important;
         }
-        /* ==========================================
-        DARK MODE KHUSUS FORM INPUT
-        ========================================== */
+
+        [data-bs-theme="dark"] .icon-box-blue {
+            background-color: rgba(2, 132, 199, 0.22) !important;
+            color: var(--mhs-blue-light) !important;
+        }
+
+        [data-bs-theme="dark"] .icon-box-orange {
+            background-color: rgba(217, 84, 30, 0.22) !important;
+            color: var(--mhs-orange-light) !important;
+        }
+
+        [data-bs-theme="dark"] .border-bottom {
+            border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
         [data-bs-theme="dark"] .form-control,
         [data-bs-theme="dark"] .form-select {
-            background-color: #0f172a !important; /* Latar belakang input gelap */
-            color: #f8fafc !important; /* Teks input putih */
-            border-color: rgba(255, 255, 255, 0.2) !important; /* Border samar */
+            background-color: #091127 !important;
+            color: var(--mhs-white) !important;
+            border-color: rgba(2, 132, 199, 0.3) !important;
         }
 
-        /* Mengubah warna teks placeholder pada input agar tidak terlalu mencolok */
-        [data-bs-theme="dark"] .form-control::placeholder {
-            color: #64748b !important;
-        }
-
-        /* Mengubah warna background saat input sedang di-klik (focus) */
         [data-bs-theme="dark"] .form-control:focus,
         [data-bs-theme="dark"] .form-select:focus {
-            background-color: #1e293b !important;
-            border-color: #38bdf8 !important;
-            box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25) !important;
+            background-color: #13234d !important;
+            border-color: var(--mhs-blue-light) !important;
         }
 
-        /* Memperbaiki tampilan input file (tombol 'Choose File') */
         [data-bs-theme="dark"] .form-control::file-selector-button {
-            background-color: #334155 !important;
-            color: #f8fafc !important;
-            border-right-color: rgba(255, 255, 255, 0.2) !important;
-        }
-        [data-bs-theme="dark"] .form-control:hover::file-selector-button {
-            background-color: #475569 !important;
+            background-color: #15285b !important;
+            color: var(--mhs-white) !important;
+            border-right-color: rgba(2, 132, 199, 0.3) !important;
         }
     </style>
 </head>
 <body>
-    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu"><i class="bi bi-list"></i></button>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    {% include '_sidebar_mahasiswa.html' %}
 
-    <!-- Sidebar Navigation -->
-    <div id="sidebar" class="sidebar shadow-sm vh-100 d-flex flex-column">
-        <div class="sidebar-inner d-flex flex-column h-100">
-            <div class="flex-shrink-0">
-                <a href="/" class="d-flex align-items-center justify-content-center text-decoration-none text-white pt-4 pb-2 gap-2">
-                    <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: #002244;">
-                        <img src="/static/img/logo_sikap.png" alt="Logo SIKAP" style="width: 130%; height: 130%; object-fit: cover; object-position: center top;">
-                    </div>
-                    <span class="fw-bold fs-5 tracking-wide">SIKAP <span class="text-primary">Mahasiswa</span></span>
-                </a>
-
-                <div class="sidebar-profile-centered text-center py-2 border-bottom border-light border-opacity-10 mb-2">
-                    <a href="/profil" class="text-decoration-none d-block user-profile-link" style="transition: transform 0.2s ease;">
-                        <div class="position-relative d-inline-block mb-2">
-                            {% if user and user.foto_profil %}
-                                <img src="/uploads/profil/{{ user.foto_profil }}" class="rounded-circle shadow-lg border border-2 border-primary border-opacity-75" style="width: 100px; height: 100px; object-fit: cover;">
-                            {% else %}
-                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg mx-auto fw-bold fs-3 border border-2 border-white border-opacity-25" style="width: 100px; height: 100px;">
-                                    {{ (user.nama if (user and user.nama) else session.nama)[0] | upper }}
-                                </div>
-                            {% endif %}
-                            <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-2 border-dark rounded-circle" style="transform: translate(-10%, -10%); width: 15px; height: 15px;" title="Online"></span>
-                        </div>
-                        <h6 class="text-white fw-bold mb-0 text-truncate px-3" style="font-size: 0.9rem;">
-                            {{ user.nama if user else session.nama }}
-                        </h6>
-                        <small class="text-white-50 text-capitalize" style="font-size: 0.75rem;">{{ session.role }}</small>
-                    </a>
-                </div>
+    <div class="main-content">
+        <header class="mhs-topbar">
+            <div class="d-flex align-items-center gap-2 d-md-none">
+                <a href="/dashboard/mahasiswa" class="topbar-icon-btn" title="Dashboard"><i class="bi bi-grid-1x2"></i></a>
+                <a href="/mahasiswa/ta/logbook" class="topbar-icon-btn" title="Logbook TA"><i class="bi bi-journal-check"></i></a>
+                <a href="/mahasiswa/ta/sidang" class="topbar-icon-btn" title="Sidang TA"><i class="bi bi-mortarboard"></i></a>
+            </div>
+            <div class="d-none d-md-flex align-items-center gap-2">
+                <a href="/mahasiswa/ta/pengajuan" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background: rgba(2, 132, 199, 0.16); color: var(--mhs-blue);">Pengajuan TA</a>
+                <a href="/mahasiswa/ta/logbook" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background: rgba(217, 84, 30, 0.12); color: var(--mhs-orange);">Logbook TA</a>
+                <a href="/mahasiswa/ta/sidang" class="btn btn-sm rounded-pill px-3 fw-semibold" style="background: rgba(15, 27, 61, 0.08); color: var(--mhs-navy);">Sidang TA</a>
             </div>
 
-            <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none;">
-                <nav class="sidebar-menu px-2">
-                    <a href="/dashboard/mahasiswa" class="nav-link-custom mb-1 rounded-3">
-                        <i class="bi bi-house-door me-3 fs-5"></i> Dashboard
-                    </a>
-
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuKerjaPraktek" role="button" aria-expanded="false" aria-controls="menuKerjaPraktek">
-                            <span><i class="bi bi-briefcase me-3 fs-5"></i> Kerja Praktik</span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse ps-3 mt-1" id="menuKerjaPraktek">
-                            <a href="/mahasiswa/pengajuan" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Pengajuan KP
-                            </a>
-                            <a href="/mahasiswa/logbook" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook KP
-                            </a>
-                            <a href="/mahasiswa/sidang" class="nav-link-custom rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Daftar Sidang KP
-                            </a>
-                        </div>
-                    </div>
-                
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuTugasAkhir" role="button" aria-expanded="true" aria-controls="menuTugasAkhir">
-                            <span><i class="bi bi-journal-richtext me-3 fs-5"></i> Tugas Akhir</span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse show ps-3 mt-1" id="menuTugasAkhir">
-                            <a href="/mahasiswa/ta/pengajuan" class="nav-link-custom active mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Pengajuan TA
-                            </a>
-                            <a href="/mahasiswa/ta/logbook" class="nav-link-custom rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook TA
-                            </a>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-            
-            <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto border-top border-light border-opacity-10">
-                <button class="nav-link-custom mb-1 rounded-3 d-flex align-items-center w-100 bg-transparent border-0 text-start cursor-pointer" id="themeToggle">
-                    <i class="bi bi-moon-fill me-3 fs-5" id="themeIcon"></i> <span id="themeText">Dark Mode</span>
+            <div class="topbar-actions">
+                <button type="button" class="topbar-icon-btn" id="themeToggle" title="Ganti Tema">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
                 </button>
-                <a href="/logout" class="nav-link-custom text-danger rounded-3 m-0 w-100 d-flex align-items-center">
-                    <i class="bi bi-box-arrow-right me-3 fs-5"></i> Logout
+                <a href="/profil" class="topbar-profile-pill">
+                    {% if user and user.foto_profil %}
+                        <img src="/uploads/profil/{{ user.foto_profil }}" alt="Profil" class="topbar-avatar">
+                    {% else %}
+                        <span class="topbar-avatar-initial">{{ (user.nama if (user and user.nama) else session.nama)[0] | upper }}</span>
+                    {% endif %}
+                    <div class="topbar-user-info">
+                        <div class="topbar-user-name text-truncate">{{ user.nama if user else session.nama }}</div>
+                        <div class="topbar-user-sub">{{ user.username if (user and user.username) else 'Mahasiswa' }}</div>
+                    </div>
                 </a>
             </div>
-        </div>
-    </div>
+        </header>
 
-    <div class="main-content"><div class="page">
-        <div class="hero-banner-sub mb-4">
-            <canvas id="matrixCanvas" class="matrix-bg"></canvas>
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge-hero"><i class="bi bi-journal-richtext me-1"></i> Penelitian Mandiri</span>
+        <div class="page mhs-content-inner">
+            <div class="mb-4">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="bento-pill-tag"><i class="bi bi-journal-richtext"></i> Tugas Akhir</span>
+                    <span class="bento-pill-tag orange">2 Dosen Pembimbing</span>
                 </div>
-                <h1 class="hero-sub-title">Pengajuan Dosen Pembimbing Tugas Akhir</h1>
-                <p class="hero-sub-subtitle">Ajukan judul proposal dan 3 pilihan dosen pembimbing secara berjenjang (*fallback*).</p>
+                <h1 class="bento-header-title mb-1">Pengajuan Judul & Pembimbing Tugas Akhir</h1>
+                <p class="bento-header-sub mb-0">Ajukan proposal penelitian beserta Pembimbing 1 (Utama) dan Pembimbing 2 (Pendamping).</p>
             </div>
-        </div>
 
-        {% include '_flash.html' %}
+            {% include '_flash.html' %}
 
-        {% if pengajuan %}
-            {% if pengajuan.status_final == 'rejected' %}
-                <div class="card-modern-v2 p-5 text-center">
-                    <div class="mb-3 text-danger fs-1"><i class="bi bi-x-circle-fill"></i></div>
-                    <h5 class="fw-bold text-dark mb-2">Pengajuan Ditolak oleh Seluruh Pilihan Dosen</h5>
-                    <p class="text-muted small mb-4 mx-auto" style="max-width: 500px;">
-                        Maaf, Dosen Pilihan 1, 2, dan 3 telah menolak pengajuan bimbingan Tugas Akhir Anda. Silakan lakukan *reset* untuk mengajukan ulang dengan kombinasi dosen pembimbing yang berbeda.
-                    </p>
-                    <a href="/mahasiswa/ta/reset_pengajuan" class="btn btn-danger btn-sm rounded-pill px-4 fw-semibold shadow-sm">
-                        <i class="bi bi-arrow-repeat me-1"></i> Ajukan Ulang dengan Pilihan Baru
-                    </a>
-                </div>
+            {% if pengajuan %}
+                {% if pengajuan.status_ta == 'ditolak' or pengajuan.status_final == 'rejected' %}
+                    <div class="card-modern-v2 p-5 text-center">
+                        <div class="mb-3 text-orange-accent fs-1"><i class="bi bi-x-circle-fill"></i></div>
+                        <h5 class="fw-bold text-dark mb-2">Pengajuan Tugas Akhir Ditolak</h5>
+                        <p class="text-muted small mb-4 mx-auto" style="max-width: 520px;">
+                            Salah satu atau kedua dosen pembimbing yang Anda ajukan menolak bimbingan Tugas Akhir ini. Silakan reset untuk mengajukan ulang dengan pasangan pembimbing atau topik yang diperbarui.
+                        </p>
+                        <a href="/mahasiswa/ta/reset_pengajuan" class="btn btn-danger btn-sm rounded-pill px-4 fw-semibold shadow-sm">
+                            <i class="bi bi-arrow-repeat me-1"></i> Ajukan Ulang Tugas Akhir
+                        </a>
+                    </div>
+                {% else %}
+                    {% set status_labels = {
+                        'pending_plotting': ('Menunggu Persetujuan P1 & P2', 'orange'),
+                        'bimbingan_proposal': ('Tahap Bimbingan Proposal', 'blue'),
+                        'siap_sempro': ('Siap Daftar Seminar Proposal', 'success'),
+                        'terjadwal_sempro': ('Terjadwal Seminar Proposal', 'blue'),
+                        'bimbingan_akhir': ('Tahap Bimbingan Tugas Akhir', 'blue'),
+                        'siap_sidang': ('Siap Daftar Sidang Akhir', 'success'),
+                        'terjadwal_sidang': ('Terjadwal Sidang Akhir', 'blue'),
+                        'revisi_akhir': ('Revisi Pasca-Sidang Akhir', 'orange'),
+                        'lulus': ('Lulus Tugas Akhir', 'success')
+                    } %}
+                    {% set st_info = status_labels.get(pengajuan.status_ta, (pengajuan.status_ta|replace('_', ' ')|title, 'blue')) %}
+
+                    <div class="card-modern-v2 p-4 mb-4">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="icon-avatar-lg icon-box-blue"><i class="bi bi-info-circle-fill"></i></div>
+                                <div>
+                                    <h6 class="fw-bold text-dark mb-0">Status & Tim Pembimbing Tugas Akhir</h6>
+                                    <small class="text-muted">Bimbingan dimulai otomatis setelah Pembimbing 1 & Pembimbing 2 menyetujui</small>
+                                </div>
+                            </div>
+                            <span class="bento-pill-tag {% if st_info[1] == 'orange' %}orange{% endif %}">
+                                <i class="bi bi-flag-fill"></i> {{ st_info[0] }}
+                            </span>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-borderless small mb-0 align-middle">
+                                <tbody>
+                                    <tr>
+                                        <td width="230" class="text-secondary fw-semibold">Judul Tugas Akhir</td>
+                                        <td class="text-dark fw-bold">: {{ pengajuan.judul_ta }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary fw-semibold">Topik / Bidang Penelitian</td>
+                                        <td class="text-dark">: {{ pengajuan.topik_ta }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary fw-semibold">Berkas Proposal TA</td>
+                                        <td>: <a href="/uploads/proposal/{{ pengajuan.file_proposal_ta }}" target="_blank" class="badge bg-light text-primary border text-decoration-none px-2.5 py-1"><i class="bi bi-file-pdf text-danger me-1"></i> Lihat Proposal PDF</a></td>
+                                    </tr>
+                                    <tr><td colspan="2"><hr class="text-muted opacity-25 my-2"></td></tr>
+                                    <tr>
+                                        <td class="text-secondary fw-semibold">Pembimbing 1 (Utama)</td>
+                                        <td>:
+                                            <span class="fw-bold text-dark me-2">{{ pengajuan.nama_p1 }}</span>
+                                            {% if pengajuan.status_p1 == 'accepted' %}
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1"><i class="bi bi-check-circle-fill me-1"></i> Disetujui</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill px-2.5 py-1" style="background: rgba(217, 84, 30, 0.14); color: var(--mhs-orange); border: 1px solid rgba(217, 84, 30, 0.3);"><i class="bi bi-hourglass-split me-1"></i> Menunggu ACC</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary fw-semibold">Pembimbing 2 (Pendamping)</td>
+                                        <td>:
+                                            <span class="fw-bold text-dark me-2">{{ pengajuan.nama_p2 }}</span>
+                                            {% if pengajuan.status_p2 == 'accepted' %}
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2.5 py-1"><i class="bi bi-check-circle-fill me-1"></i> Disetujui</span>
+                                            {% else %}
+                                                <span class="badge rounded-pill px-2.5 py-1" style="background: rgba(217, 84, 30, 0.14); color: var(--mhs-orange); border: 1px solid rgba(217, 84, 30, 0.3);"><i class="bi bi-hourglass-split me-1"></i> Menunggu ACC</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr><td colspan="2"><hr class="text-muted opacity-25 my-2"></td></tr>
+                                    <tr>
+                                        <td class="text-secondary fw-semibold">Status Keseluruhan</td>
+                                        <td>:
+                                            {% if pengajuan.status_ta != 'pending_plotting' %}
+                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill fw-bold">
+                                                    <i class="bi bi-check2-all me-1"></i> Tim Pembimbing Aktif
+                                                </span>
+                                                <a href="/mahasiswa/ta/logbook" class="btn btn-primary btn-sm rounded-pill px-3 ms-2 fw-semibold">
+                                                    <i class="bi bi-journal-check me-1"></i> Isi Logbook Bimbingan
+                                                </a>
+                                            {% else %}
+                                                <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="background: rgba(217, 84, 30, 0.14); color: var(--mhs-orange); border: 1px solid rgba(217, 84, 30, 0.3);">
+                                                    Menunggu Persetujuan Kedua Pembimbing
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                {% endif %}
             {% else %}
-                <div class="card-modern-v2 p-4 mb-4">
-                    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="icon-avatar-lg bg-primary bg-opacity-10 text-primary rounded-3"><i class="bi bi-info-circle-fill"></i></div>
-                            <div>
-                                <h6 class="fw-bold text-dark mb-0">Status Pengajuan Pembimbing TA Anda</h6>
-                                <small class="text-muted">Pantau progres persetujuan dosen pembimbing secara real-time</small>
+                <div class="card-modern-v2 p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                        <div class="icon-avatar-lg icon-box-blue"><i class="bi bi-journal-plus"></i></div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-0">Form Pengajuan Judul & Pembimbing Tugas Akhir</h6>
+                            <small class="text-muted">Pilih Pembimbing 1 (Utama) dan Pembimbing 2 (Pendamping) yang kuotanya masih tersedia</small>
+                        </div>
+                    </div>
+
+                    <form action="/mahasiswa/ta/pengajuan" method="POST" enctype="multipart/form-data" id="formPengajuanTa">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Judul Tugas Akhir</label>
+                            <input type="text" name="judul_ta" class="form-control py-2" placeholder="Masukkan judul lengkap Tugas Akhir..." required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-secondary">Topik / Bidang Penelitian</label>
+                            <input type="text" name="topik_ta" class="form-control py-2" placeholder="Contoh: Sistem Kendali Otomatis, Machine Learning, Web Engineering, dll..." required>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="dospem-slot-card h-100">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <label class="form-label small fw-bold text-primary mb-0">
+                                            <i class="bi bi-1-circle-fill me-1"></i> Pembimbing 1 (Utama)
+                                        </label>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill">Wajib</span>
+                                    </div>
+                                    <select name="id_dosen_p1" id="selectP1" class="form-select" required>
+                                        <option value="" selected disabled>-- Pilih Dosen Pembimbing 1 --</option>
+                                        {% for d in daftar_dosen %}
+                                            {% set sisa = d.max_kuota_ta - d.kuota_terpakai_ta %}
+                                            <option value="{{ d.id }}">{{ d.nama }} (Sisa Kuota TA: {{ sisa }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">
+                                        Bertanggung jawab utama atas substansi dan metodologi penelitian TA.
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="dospem-slot-card h-100">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <label class="form-label small fw-bold text-orange-accent mb-0">
+                                            <i class="bi bi-2-circle-fill me-1"></i> Pembimbing 2 (Pendamping)
+                                        </label>
+                                        <span class="badge rounded-pill" style="background: rgba(217, 84, 30, 0.14); color: var(--mhs-orange);">Wajib</span>
+                                    </div>
+                                    <select name="id_dosen_p2" id="selectP2" class="form-select" required>
+                                        <option value="" selected disabled>-- Pilih Dosen Pembimbing 2 --</option>
+                                        {% for d in daftar_dosen %}
+                                            {% set sisa = d.max_kuota_ta - d.kuota_terpakai_ta %}
+                                            <option value="{{ d.id }}">{{ d.nama }} (Sisa Kuota TA: {{ sisa }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="text-muted d-block mt-2" style="font-size: 0.75rem;">
+                                        Mendampingi teknis implementasi dan penulisan naskah Tugas Akhir.
+                                    </small>
+                                </div>
                             </div>
                         </div>
-                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-1.5 rounded-pill fw-bold">
-                            Pilihan Aktif: ke-{{ pengajuan.pilihan_aktif }}
-                        </span>
-                    </div>
 
-                    <div class="table-responsive">
-                        <table class="table table-borderless small mb-0 align-middle">
-                            <tbody>
-                                <tr>
-                                    <td width="220" class="text-secondary fw-semibold">Judul Tugas Akhir</td>
-                                    <td class="text-dark fw-bold">: {{ pengajuan.judul_ta }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-secondary fw-semibold">Topik / Bidang Penelitian</td>
-                                    <td class="text-dark">: {{ pengajuan.topik_ta }}</td>
-                                </tr>
-                                <tr>
-                                    <td class="text-secondary fw-semibold">File Berkas Proposal</td>
-                                    <td>: <a href="/uploads/proposal/{{ pengajuan.file_proposal_ta }}" target="_blank" class="badge bg-light text-primary border text-decoration-none px-2 py-1"><i class="bi bi-file-pdf text-danger me-1"></i> Lihat Proposal PDF</a></td>
-                                </tr>
-                                <tr><td colspan="2"><hr class="text-muted opacity-25 my-2"></td></tr>
-                                <tr>
-                                    <td class="text-secondary fw-semibold">Status Dospem 1 ({{ pengajuan.nama_p1 }})</td>
-                                    <td>: <span class="badge bg-light text-dark border text-uppercase px-2.5 py-1">{{ pengajuan.status_p1 }}</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-secondary fw-semibold">Status Dospem 2 ({{ pengajuan.nama_p2 }})</td>
-                                    <td>: <span class="badge bg-light text-dark border text-uppercase px-2.5 py-1">{{ pengajuan.status_p2 }}</span></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-secondary fw-semibold">Status Dospem 3 ({{ pengajuan.nama_p3 }})</td>
-                                    <td>: <span class="badge bg-light text-dark border text-uppercase px-2.5 py-1">{{ pengajuan.status_p3 }}</span></td>
-                                </tr>
-                                <tr><td colspan="2"><hr class="text-muted opacity-25 my-2"></td></tr>
-                                <tr>
-                                    <td class="text-secondary fw-semibold">Status Final Pengajuan</td>
-                                    <td>: 
-                                        {% if pengajuan.status_final == 'accepted' %}
-                                            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill fw-bold">Disetujui</span>
-                                        {% else %}
-                                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-1.5 rounded-pill fw-bold">Menunggu Proses Dosen</span>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                        <div class="mb-4">
+                            <div class="upload-field-card">
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <div class="icon-avatar-lg icon-box-orange"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+                                    <div>
+                                        <label class="fw-bold text-dark mb-0 d-block">Unggah Berkas Proposal TA <span class="text-orange-accent">(.PDF)</span></label>
+                                        <small class="text-muted">Maksimal ukuran file 5MB</small>
+                                    </div>
+                                </div>
+                                <input type="file" name="file_proposal_ta" class="form-control mt-2" accept=".pdf" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary px-4 py-2.5 fw-bold rounded-pill shadow-sm">
+                            <i class="bi bi-send-fill me-1"></i> Kirim Pengajuan TA
+                        </button>
+                    </form>
                 </div>
             {% endif %}
-        {% else %}
-            <div class="card-modern-v2 p-4">
-                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                    <div class="icon-avatar-lg bg-primary text-white rounded-3"><i class="bi bi-journal-plus"></i></div>
-                    <div>
-                        <h6 class="fw-bold text-dark mb-0">Form Pengajuan Judul & Dosen Pembimbing TA</h6>
-                        <small class="text-muted">Isi judul, bidang penelitian, serta susun 3 prioritas dosen pembimbing</small>
-                    </div>
-                </div>
-
-                <form action="/mahasiswa/ta/pengajuan" method="POST" enctype="multipart/form-data">
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold text-secondary">Judul Tugas Akhir</label>
-                        <input type="text" name="judul_ta" class="form-control py-2" placeholder="Masukkan judul lengkap Tugas Akhir..." required>
-                    </div>
-                    <div class="mb-4">
-                        <label class="form-label small fw-semibold text-secondary">Topik / Bidang Penelitian</label>
-                        <input type="text" name="topik_ta" class="form-control py-2" placeholder="Contoh: Machine Learning, Web Development, IoT, dll..." required>
-                    </div>
-
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <div class="p-3 bg-light rounded-3 border h-100">
-                                <label class="form-label small fw-bold text-primary mb-2"><i class="bi bi-1-circle-fill me-1"></i> Pilihan Utama (P-1)</label>
-                                <select name="id_dosen_p1" class="form-select" required>
-                                    <option value="" selected disabled>-- Pilih Dosen 1 --</option>
-                                    {% for d in daftar_dosen %}
-                                        <option value="{{ d.id }}">{{ d.nama }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="p-3 bg-light rounded-3 border h-100">
-                                <label class="form-label small fw-bold text-secondary mb-2"><i class="bi bi-2-circle-fill me-1"></i> Pilihan Alternatif (P-2)</label>
-                                <select name="id_dosen_p2" class="form-select" required>
-                                    <option value="" selected disabled>-- Pilih Dosen 2 --</option>
-                                    {% for d in daftar_dosen %}
-                                        <option value="{{ d.id }}">{{ d.nama }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="p-3 bg-light rounded-3 border h-100">
-                                <label class="form-label small fw-bold text-secondary mb-2"><i class="bi bi-3-circle-fill me-1"></i> Pilihan Cadangan (P-3)</label>
-                                <select name="id_dosen_p3" class="form-select" required>
-                                    <option value="" selected disabled>-- Pilih Dosen 3 --</option>
-                                    {% for d in daftar_dosen %}
-                                        <option value="{{ d.id }}">{{ d.nama }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <div class="upload-field-card">
-                            <div class="d-flex align-items-center gap-3 mb-2">
-                                <div class="icon-avatar-lg bg-danger bg-opacity-10 text-danger"><i class="bi bi-file-earmark-pdf-fill"></i></div>
-                                <div>
-                                    <label class="fw-bold text-dark mb-0 d-block">Unggah Berkas Proposal TA (.PDF)</label>
-                                    <small class="text-muted">Maksimal ukuran file 5MB</small>
-                                </div>
-                            </div>
-                            <input type="file" name="file_proposal_ta" class="form-control mt-2" accept=".pdf" required>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary px-4 py-2.5 fw-bold rounded-3 shadow-sm">
-                        <i class="bi bi-send-fill me-1"></i> Kirim Pengajuan TA
-                    </button>
-                </form>
-            </div>
-        {% endif %}
-    </div></div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const themeToggleBtn = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const themeText = document.getElementById('themeText');
-        const htmlElement = document.documentElement;
+        (function() {
+            const p1 = document.getElementById('selectP1');
+            const p2 = document.getElementById('selectP2');
+            if (!p1 || !p2) return;
 
-        function updateToggleUI(theme) {
-            if (!themeIcon || !themeText) return;
-            if (theme === 'dark') {
-                themeIcon.className = 'bi bi-sun-fill me-3 fs-5 text-warning';
-                themeText.textContent = 'Light Mode';
-            } else {
-                themeIcon.className = 'bi bi-moon-fill me-3 fs-5';
-                themeText.textContent = 'Dark Mode';
+            function syncOptions() {
+                const v1 = p1.value;
+                const v2 = p2.value;
+                Array.from(p2.options).forEach(opt => {
+                    if (opt.value) opt.disabled = (opt.value === v1);
+                });
+                Array.from(p1.options).forEach(opt => {
+                    if (opt.value) opt.disabled = (opt.value === v2);
+                });
             }
-        }
 
-        updateToggleUI(htmlElement.getAttribute('data-bs-theme'));
-
-        if (themeToggleBtn) {
-            themeToggleBtn.addEventListener('click', () => {
-                const activeTheme = htmlElement.getAttribute('data-bs-theme');
-                const newTheme = activeTheme === 'light' ? 'dark' : 'light';
-                htmlElement.setAttribute('data-bs-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateToggleUI(newTheme);
-            });
-        }
-    });
+            p1.addEventListener('change', syncOptions);
+            p2.addEventListener('change', syncOptions);
+        })();
     </script>
 </body>
 </html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Seminar Proposal TA - SIKAP Admin</title>
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            if (localStorage.getItem('mhsSidebarCollapsed') === 'true' || localStorage.getItem('adminSidebarCollapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            }
+        })();
+    </script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        :root {
+            --adm-indigo: #4f46e5;
+            --adm-indigo-hover: #4338ca;
+            --adm-indigo-light: #818cf8;
+            --adm-slate: #0f172a;
+            --adm-slate-deep: #020617;
+            --adm-emerald: #10b981;
+            --adm-amber: #f59e0b;
+            --adm-rose: #e11d48;
+            --adm-white: #ffffff;
+            --bento-bg: #e7edf5;
+            --bento-border: #cbd5e1;
+            --outer-gap: 12px;
+            --sidebar-w: 256px;
+            --sidebar-w-mini: 72px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body, .main-content, .page { background-color: var(--bento-bg) !important; background-image: none !important; }
+
+        #sidebar.sidebar-admin {
+            position: fixed !important;
+            top: var(--outer-gap) !important;
+            left: var(--outer-gap) !important;
+            bottom: var(--outer-gap) !important;
+            height: calc(100vh - (var(--outer-gap) * 2)) !important;
+            width: var(--sidebar-w) !important;
+            min-width: var(--sidebar-w) !important;
+            max-width: var(--sidebar-w) !important;
+            background: linear-gradient(180deg, var(--adm-slate) 0%, var(--adm-slate-deep) 100%) !important;
+            border: 1px solid rgba(129, 140, 248, 0.2) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 36px -10px rgba(2, 6, 23, 0.45) !important;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            overflow-x: hidden !important;
+            z-index: 1030;
+        }
+
+        .main-content {
+            margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+            min-height: 100vh;
+            padding: 0 !important;
+            transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        .sidebar-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 1rem 0.9rem 0.9rem 1rem;
+            gap: 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 0.4rem;
+        }
+
+        .sidebar-logo-box {
+            cursor: pointer;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--adm-indigo), #6366f1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.05rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .sidebar-logo-box:hover { transform: scale(1.05); box-shadow: 0 0 14px rgba(129, 140, 248, 0.55); }
+        .sidebar-brand-text { color: #ffffff !important; font-weight: 800; font-size: 0.98rem; letter-spacing: -0.01em; white-space: nowrap; }
+        .sidebar-brand-text span { color: var(--adm-indigo-light) !important; font-weight: 700; font-size: 0.88rem; }
+        .sidebar-section-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.4); padding: 0.7rem 0.85rem 0.32rem; white-space: nowrap; }
+        .sidebar-menu-item-wrap { position: relative; }
+
+        #sidebar.sidebar-admin .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            padding: 0.6rem 0.85rem !important;
+            margin-bottom: 0.2rem !important;
+            border-radius: 10px !important;
+            color: rgba(255, 255, 255, 0.75) !important;
+            font-size: 0.87rem !important;
+            font-weight: 500 !important;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #sidebar.sidebar-admin .nav-link-custom i.menu-main-icon { margin-right: 0.75rem !important; flex-shrink: 0; opacity: 0.9; font-size: 1.08rem !important; }
+        #sidebar.sidebar-admin .nav-link-custom:hover { background: rgba(255, 255, 255, 0.07) !important; color: #ffffff !important; }
+
+        #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active,
+        #sidebar.sidebar-admin .nav-link-custom.active {
+            background: rgba(79, 70, 229, 0.25) !important;
+            color: #ffffff !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            box-shadow: none !important;
+        }
+
+        #sidebar.sidebar-admin .sidebar-menu .nav-link-custom.active::before,
+        #sidebar.sidebar-admin .nav-link-custom.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--adm-indigo-light);
+            box-shadow: 0 0 8px rgba(129, 140, 248, 0.85);
+        }
+
+        #sidebar.sidebar-admin .nav-link-custom.active i.menu-main-icon { color: var(--adm-indigo-light) !important; opacity: 1; }
+        .sidebar-menu .collapse .nav-link-custom { padding: 0.46rem 0.75rem !important; font-size: 0.82rem !important; color: rgba(255, 255, 255, 0.68) !important; }
+        .sidebar-menu .collapse .nav-link-custom .sub-menu-icon { margin-right: 0.55rem; font-size: 0.88rem; }
+        [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon { transform: rotate(180deg); }
+        .transition-icon { transition: transform 0.25s ease; font-size: 0.75rem; opacity: 0.7; }
+
+        @media (min-width: 768px) {
+            html.sidebar-is-collapsed #sidebar.sidebar-admin { width: var(--sidebar-w-mini) !important; min-width: var(--sidebar-w-mini) !important; max-width: var(--sidebar-w-mini) !important; }
+            html.sidebar-is-collapsed .main-content { margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important; width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important; }
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-top-row { justify-content: center; padding: 0.9rem 0.25rem 0.75rem; }
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-brand-text,
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-hide-mini,
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-section-label,
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .transition-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .sidebar-menu .collapse { display: none !important; }
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom { justify-content: center !important; width: 44px !important; height: 44px !important; padding: 0 !important; margin: 0.25rem auto !important; }
+            html.sidebar-is-collapsed #sidebar.sidebar-admin .nav-link-custom i.menu-main-icon { margin: 0 !important; }
+        }
+
+        .adm-topbar {
+            position: relative;
+            z-index: 1020;
+            margin: var(--outer-gap) var(--outer-gap) 0 0;
+            background: var(--adm-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 18px;
+            padding: 0.72rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
+        }
+
+        .topbar-search-box { position: relative; width: 100%; max-width: 340px; }
+        .topbar-search-input { width: 100%; background: #f8fafc; border: 1px solid var(--bento-border); border-radius: 999px; padding: 0.48rem 3.2rem 0.48rem 2.35rem; font-size: 0.84rem; color: var(--adm-slate); outline: none; }
+        .topbar-search-input:focus { background: var(--adm-white); border-color: var(--adm-indigo); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14); }
+        .topbar-search-icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 0.9rem; pointer-events: none; }
+        .topbar-kbd { position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); background: var(--adm-white); border: 1px solid var(--bento-border); border-radius: 6px; padding: 1px 6px; font-size: 0.68rem; font-weight: 700; color: #64748b; pointer-events: none; }
+        .topbar-search-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--adm-white); border: 1px solid var(--bento-border); border-radius: 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); padding: 0.45rem; display: none; z-index: 1050; }
+        .topbar-search-results.show { display: block; }
+        .search-result-item { display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.75rem; border-radius: 10px; text-decoration: none; color: var(--adm-slate); font-size: 0.84rem; font-weight: 600; }
+        .search-result-item:hover { background: rgba(79, 70, 229, 0.1); color: var(--adm-indigo); }
+
+        .topbar-actions { display: flex; align-items: center; gap: 0.55rem; }
+        .topbar-icon-btn { width: 36px; height: 36px; border-radius: 50%; background: #f8fafc; border: 1px solid var(--bento-border); color: var(--adm-slate); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.95rem; cursor: pointer; }
+        .topbar-icon-btn:hover { border-color: var(--adm-indigo); color: var(--adm-indigo); }
+        .topbar-profile-pill { display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 0.7rem 0.25rem 0.3rem; border-radius: 999px; background: #f8fafc; border: 1px solid var(--bento-border); text-decoration: none; }
+        .topbar-avatar-initial { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--adm-slate), var(--adm-indigo)); color: #ffffff; font-weight: 700; font-size: 0.82rem; display: flex; align-items: center; justify-content: center; }
+        .topbar-user-name { font-size: 0.82rem; font-weight: 700; color: var(--adm-slate); line-height: 1.15; max-width: 145px; }
+        .topbar-user-sub { font-size: 0.68rem; color: #64748b; line-height: 1.1; }
+        .adm-content-inner { padding: 1.25rem var(--outer-gap) 2.25rem 0; }
+
+        .bento-header-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.6px; color: var(--adm-slate); line-height: 1.15; }
+        .bento-header-sub { color: #64748b; font-size: 0.9rem; }
+        .btn-bento-indigo { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--adm-indigo) !important; color: #ffffff !important; border: 1px solid var(--adm-indigo) !important; border-radius: 999px; padding: 0.52rem 1.15rem; font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25) !important; transition: all 0.2s ease; }
+        .btn-bento-indigo:hover { background: var(--adm-indigo-hover) !important; transform: translateY(-1px); }
+        .btn-bento-outline { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--adm-white); color: var(--adm-slate) !important; border: 1px solid var(--bento-border); border-radius: 999px; padding: 0.52rem 1.05rem; font-size: 0.84rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: all 0.2s ease; }
+        .btn-bento-outline:hover { border-color: var(--adm-indigo); color: var(--adm-indigo) !important; }
+
+        .bento-widget-card {
+            background-color: var(--adm-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 22px;
+            padding: 1.4rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -6px rgba(15, 23, 42, 0.07);
+        }
+
+        .bento-widget-title { font-size: 1.02rem; font-weight: 700; color: var(--adm-slate); margin-bottom: 0.15rem; }
+        .bento-widget-sub { font-size: 0.81rem; color: #64748b; }
+
+        .icon-avatar-lg { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .icon-avatar-lg.indigo { background: rgba(79, 70, 229, 0.12); color: var(--adm-indigo); }
+        .icon-avatar-lg.emerald { background: rgba(16, 185, 129, 0.12); color: #059669; }
+        .icon-avatar-lg.amber { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+
+        .bento-pill-tag { display: inline-flex; align-items: center; gap: 4px; padding: 0.22rem 0.62rem; border-radius: 999px; font-size: 0.73rem; font-weight: 700; border: 1px solid rgba(79, 70, 229, 0.28); background: rgba(79, 70, 229, 0.1); color: var(--adm-indigo); }
+        .bento-pill-tag.emerald { border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); color: #047857; }
+        .bento-pill-tag.amber { border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12); color: #b45309; }
+        .bento-pill-tag.rose { border-color: rgba(225, 29, 72, 0.32); background: rgba(225, 29, 72, 0.1); color: var(--adm-rose); }
+
+        .table-bento thead th { background-color: #f8fafc; color: #475569; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--bento-border); padding: 0.82rem 0.95rem; }
+        .table-bento tbody td { padding: 0.9rem 0.95rem; border-bottom: 1px solid rgba(203, 213, 225, 0.6); }
+        .table-bento tbody tr:last-child td { border-bottom: none; }
+        .table-bento tbody tr:hover { background-color: rgba(79, 70, 229, 0.04); }
+
+        @media (max-width: 767.98px) {
+            #sidebar.sidebar-admin { transform: translateX(-110%); transition: transform 0.28s ease !important; }
+            #sidebar.sidebar-admin.show-mobile { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; width: 100% !important; }
+            .adm-topbar { margin: 0.6rem 0.85rem 0; padding: 0.65rem 0.85rem; }
+            .adm-content-inner { padding: 0.9rem 0.85rem 2rem; }
+            .topbar-kbd, .topbar-user-info { display: none !important; }
+        }
+
+        [data-bs-theme="dark"] body, [data-bs-theme="dark"] .main-content, [data-bs-theme="dark"] .page { background-color: #030712 !important; }
+        [data-bs-theme="dark"] .adm-topbar, [data-bs-theme="dark"] .bento-widget-card, [data-bs-theme="dark"] .modal-content { background-color: var(--adm-slate) !important; border-color: rgba(129, 140, 248, 0.22) !important; }
+        [data-bs-theme="dark"] .topbar-search-input, [data-bs-theme="dark"] .topbar-icon-btn, [data-bs-theme="dark"] .topbar-profile-pill, [data-bs-theme="dark"] .topbar-search-results, [data-bs-theme="dark"] .btn-bento-outline { background-color: #020617 !important; border-color: rgba(129, 140, 248, 0.25) !important; color: #ffffff !important; }
+        [data-bs-theme="dark"] .bento-header-title, [data-bs-theme="dark"] .bento-widget-title, [data-bs-theme="dark"] .topbar-user-name, [data-bs-theme="dark"] .search-result-item, [data-bs-theme="dark"] .dark-text-white { color: #ffffff !important; }
+        [data-bs-theme="dark"] .bento-header-sub, [data-bs-theme="dark"] .bento-widget-sub, [data-bs-theme="dark"] .topbar-user-sub, [data-bs-theme="dark"] .text-muted, [data-bs-theme="dark"] .text-secondary { color: rgba(255, 255, 255, 0.72) !important; }
+        [data-bs-theme="dark"] .table-bento { --bs-table-bg: transparent; --bs-table-color: #ffffff; --bs-table-hover-bg: rgba(129, 140, 248, 0.08); }
+        [data-bs-theme="dark"] .table-bento thead th { background-color: #020617 !important; color: #cbd5e1 !important; border-bottom-color: rgba(129, 140, 248, 0.22) !important; }
+        [data-bs-theme="dark"] .table-bento tbody td { border-bottom-color: rgba(129, 140, 248, 0.14) !important; }
+    </style>
+</head>
+<body>
+    {% set nama_admin = (user.nama if (user is defined and user and user.nama) else session.nama) or 'Administrator Prodi' %}
+    {% set list_sempro = daftar_sempro if (daftar_sempro is defined and daftar_sempro) else [] %}
+    {% set list_dosen = daftar_dosen if (daftar_dosen is defined and daftar_dosen) else [] %}
+    {% set total_ta = list_sempro | length %}
+    {% set sudah_sempro = list_sempro | selectattr('jadwal_sempro') | list | length %}
+    {% set belum_sempro = total_ta - sudah_sempro %}
+
+    <!-- 1. FLOATING ROUNDED SIDEBAR ADMIN -->
+    {% include '_sidebar_admin.html' %}
+
+    <!-- 2. AREA UTAMA + TOPBAR -->
+    <div class="main-content">
+        <header class="adm-topbar">
+            <div class="d-flex align-items-center gap-2 flex-grow-1">
+                <button type="button" class="topbar-icon-btn d-md-none" id="mobileAdminMenuBtn" aria-label="Menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-search-box">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" id="adminQuickSearch" class="topbar-search-input" placeholder="Cari menu admin..." autocomplete="off">
+                    <span class="topbar-kbd">Ctrl K</span>
+                    <div class="topbar-search-results" id="adminSearchResults"></div>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button type="button" class="topbar-icon-btn" id="themeToggle" title="Ganti Tema (Light / Dark Mode)">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                </button>
+
+                <a href="/profil" class="topbar-profile-pill">
+                    <span class="topbar-avatar-initial">{{ nama_admin[0] | upper }}</span>
+                    <div class="topbar-user-info">
+                        <div class="topbar-user-name text-truncate">{{ nama_admin }}</div>
+                        <div class="topbar-user-sub">Super Admin Prodi</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <div class="page adm-content-inner">
+            {% include '_flash.html' ignore missing %}
+
+            <!-- HEADER -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="bento-pill-tag"><i class="bi bi-easel-fill"></i> Tugas Akhir &bull; Seminar Proposal</span>
+                    </div>
+                    <h1 class="bento-header-title mb-1">Penjadwalan &amp; Penguji Sempro TA</h1>
+                    <p class="bento-header-sub mb-0">Atur jadwal pelaksanaan, ruang sidang, serta dosen penguji Seminar Proposal mahasiswa Tugas Akhir.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/admin/export/rekap_ta" class="btn-bento-outline">
+                        <i class="bi bi-download text-success"></i> Export Rekap TA
+                    </a>
+                    <a href="/dashboard/admin" class="btn-bento-outline">
+                        <i class="bi bi-arrow-left"></i> Control Center
+                    </a>
+                </div>
+            </div>
+
+            <!-- KPI SUMMARY -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="bento-widget-card d-flex align-items-center gap-3">
+                        <div class="icon-avatar-lg indigo"><i class="bi bi-journal-text"></i></div>
+                        <div>
+                            <div class="fs-3 fw-bold dark-text-white lh-1">{{ total_ta }}</div>
+                            <span class="bento-widget-sub">Total Proposal TA Masuk</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="bento-widget-card d-flex align-items-center gap-3">
+                        <div class="icon-avatar-lg emerald"><i class="bi bi-calendar2-check-fill"></i></div>
+                        <div>
+                            <div class="fs-3 fw-bold dark-text-white lh-1">{{ sudah_sempro }}</div>
+                            <span class="bento-widget-sub">Sempro Sudah Dijadwalkan</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="bento-widget-card d-flex align-items-center gap-3">
+                        <div class="icon-avatar-lg amber"><i class="bi bi-hourglass-split"></i></div>
+                        <div>
+                            <div class="fs-3 fw-bold dark-text-white lh-1">{{ belum_sempro }}</div>
+                            <span class="bento-widget-sub">Menunggu Plotting Jadwal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABEL JADWAL SEMPRO -->
+            <div class="bento-widget-card">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-avatar-lg indigo"><i class="bi bi-easel"></i></div>
+                        <div>
+                            <h5 class="bento-widget-title mb-0">Daftar Peserta Seminar Proposal</h5>
+                            <p class="bento-widget-sub mb-0">Klik tombol Plot Jadwal untuk menetapkan tanggal, ruangan, dan tim penguji Sempro</p>
+                        </div>
+                    </div>
+                    <input type="text" id="filterSemproInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Cari NPM / Nama / Judul TA..." style="max-width: 245px;">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bento align-middle small mb-0" id="tabelSemproTA">
+                        <thead>
+                            <tr>
+                                <th>Mahasiswa</th>
+                                <th>Judul Proposal TA</th>
+                                <th>Jadwal &amp; Ruangan</th>
+                                <th>Dosen Penguji</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in list_sempro %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold dark-text-white">{{ item.nama_mahasiswa }}</div>
+                                    <span class="text-secondary">{{ item.npm }}</span>
+                                </td>
+                                <td class="dark-text-white" style="max-width: 260px;">
+                                    <div class="text-truncate" title="{{ item.judul_ta or '-' }}">{{ item.judul_ta or '-' }}</div>
+                                </td>
+                                <td>
+                                    {% if item.jadwal_sempro %}
+                                        <div class="fw-semibold dark-text-white"><i class="bi bi-clock text-primary me-1"></i>{{ item.jadwal_sempro }}</div>
+                                        <span class="text-secondary"><i class="bi bi-geo-alt me-1"></i>{{ item.ruang_sempro or 'Ruang Sidang' }}</span>
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Belum dijadwalkan</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.penguji_1 or item.penguji_2 %}
+                                        <div class="dark-text-white">1. {{ item.penguji_1 or '-' }}</div>
+                                        <div class="text-secondary">2. {{ item.penguji_2 or '-' }}</div>
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Belum ditentukan</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if item.jadwal_sempro %}
+                                        <span class="bento-pill-tag emerald"><i class="bi bi-check-circle-fill"></i> Terjadwal</span>
+                                    {% else %}
+                                        <span class="bento-pill-tag amber"><i class="bi bi-hourglass-split"></i> Menunggu</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn-bento-indigo py-1 px-3" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#modalPlotSempro{{ item.id }}">
+                                        <i class="bi bi-calendar-plus"></i> Plot Jadwal
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- MODAL PLOT SEMPRO -->
+                            <div class="modal fade" id="modalPlotSempro{{ item.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content" style="border-radius: 22px; overflow: hidden;">
+                                        <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0f172a, #4f46e5);">
+                                            <div>
+                                                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-easel-fill me-2"></i>Plotting Jadwal Sempro</h6>
+                                                <small class="text-white-50">{{ item.nama_mahasiswa }} ({{ item.npm }})</small>
+                                            </div>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form action="/admin/ta/sempro/plot" method="POST">
+                                            <div class="modal-body p-4 small">
+                                                <input type="hidden" name="ta_id" value="{{ item.id }}">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Waktu Pelaksanaan Sempro <span class="text-danger">*</span></label>
+                                                    <input type="datetime-local" name="jadwal_sempro" class="form-control rounded-3" value="{{ (item.jadwal_sempro | string)[:16] | replace(' ', 'T') if item.jadwal_sempro else '' }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Ruang / Tautan Seminar <span class="text-danger">*</span></label>
+                                                    <input type="text" name="ruang_sempro" class="form-control rounded-3" value="{{ item.ruang_sempro or '' }}" placeholder="Contoh: Ruang Sidang Teknik 2 / Zoom Meeting" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Dosen Penguji 1</label>
+                                                    <input type="text" name="penguji_1" list="listDosenSempro{{ item.id }}" class="form-control rounded-3" value="{{ item.penguji_1 or '' }}" placeholder="Pilih atau ketik nama dosen penguji 1">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold">Dosen Penguji 2</label>
+                                                    <input type="text" name="penguji_2" list="listDosenSempro{{ item.id }}" class="form-control rounded-3" value="{{ item.penguji_2 or '' }}" placeholder="Pilih atau ketik nama dosen penguji 2">
+                                                </div>
+                                                <datalist id="listDosenSempro{{ item.id }}">
+                                                    {% for d in list_dosen %}
+                                                        <option value="{{ d.nama }}">{{ d.nidn }}</option>
+                                                    {% endfor %}
+                                                </datalist>
+                                                <div class="mb-1">
+                                                    <label class="form-label fw-semibold">Status Tahap TA</label>
+                                                    <select name="status_ta" class="form-select rounded-3">
+                                                        <option value="sempro_terjadwal" selected>Sempro Terjadwal</option>
+                                                        <option value="sempro_lulus">Lulus Sempro (Lanjut Penelitian)</option>
+                                                        <option value="revisi_proposal">Revisi Proposal</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                                                <button type="button" class="btn-bento-outline" data-bs-dismiss="modal">Batal</button>
+                                                <button type="submit" class="btn-bento-indigo"><i class="bi bi-check-lg"></i> Simpan Jadwal</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">Belum ada pengajuan proposal Tugas Akhir dari mahasiswa.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const collapseBtn = document.getElementById('adminSidebarCollapseBtn');
+            if (collapseBtn) {
+                collapseBtn.addEventListener('click', function () {
+                    document.documentElement.classList.toggle('sidebar-is-collapsed');
+                    localStorage.setItem('adminSidebarCollapsed', document.documentElement.classList.contains('sidebar-is-collapsed') ? 'true' : 'false');
+                });
+            }
+
+            const mobileMenuBtn = document.getElementById('mobileAdminMenuBtn');
+            const sidebarEl = document.getElementById('sidebar');
+            if (mobileMenuBtn && sidebarEl) {
+                mobileMenuBtn.addEventListener('click', function () { sidebarEl.classList.toggle('show-mobile'); });
+            }
+
+            const themeBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            function syncThemeIcon() {
+                const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                if (themeIcon) themeIcon.className = current === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-fill';
+            }
+            syncThemeIcon();
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    const next = (document.documentElement.getAttribute('data-bs-theme') || 'light') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-bs-theme', next);
+                    localStorage.setItem('theme', next);
+                    syncThemeIcon();
+                });
+            }
+
+            const filterInput = document.getElementById('filterSemproInput');
+            const tableSempro = document.getElementById('tabelSemproTA');
+            if (filterInput && tableSempro) {
+                filterInput.addEventListener('input', function () {
+                    const q = this.value.toLowerCase().trim();
+                    tableSempro.querySelectorAll('tbody tr').forEach(row => {
+                        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+                    });
+                });
+            }
+
+            const adminMenus = [
+                { label: 'Control Center Admin', url: '/dashboard/admin', tag: 'Utama' },
+                { label: 'Kuota & Plotting Dosen', url: '/admin/kuota_dosen', tag: 'Dosen' },
+                { label: 'Master Instansi KP', url: '/admin/instansi', tag: 'Instansi' },
+                { label: 'Jadwal Sempro TA', url: '/admin/ta/sempro', tag: 'TA' },
+                { label: 'Sidang Akhir & Nilai TA', url: '/admin/ta/sidang', tag: 'TA' },
+                { label: 'Data & Status Mahasiswa', url: '/admin/mahasiswa', tag: 'Mahasiswa' },
+                { label: 'Manajemen Akun & Reset Password', url: '/admin/akun', tag: 'Akun' }
+            ];
+            const searchInput = document.getElementById('adminQuickSearch');
+            const searchResults = document.getElementById('adminSearchResults');
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (searchInput) searchInput.focus(); }
+            });
+            if (searchInput && searchResults) {
+                searchInput.addEventListener('input', function () {
+                    const q = this.value.toLowerCase().trim();
+                    if (!q) { searchResults.classList.remove('show'); return; }
+                    const matches = adminMenus.filter(m => m.label.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
+                    searchResults.innerHTML = matches.length
+                        ? matches.map(m => `<a href="${m.url}" class="search-result-item"><span>${m.label}</span><span class="bento-pill-tag">${m.tag}</span></a>`).join('')
+                        : `<div class="p-2 text-muted small text-center">Menu tidak ditemukan</div>`;
+                    searchResults.classList.add('show');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.remove('show');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

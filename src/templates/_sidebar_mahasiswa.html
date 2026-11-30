@@ -1,0 +1,473 @@
+<style>
+    :root {
+        --mhs-blue: #0284C7;
+        --mhs-blue-hover: #0369a1;
+        --mhs-blue-light: #38bdf8;
+        --mhs-orange: #D9541E;
+        --mhs-orange-hover: #b84315;
+        --mhs-orange-light: #ff8c5a;
+        --mhs-navy: #0F1B3D;
+        --outer-gap: 12px;
+        --sidebar-w: 248px;
+        --sidebar-w-mini: 72px;
+    }
+
+    /* ==========================================================================
+       FLOATING ROUNDED SIDEBAR PANEL MAHASISWA (#0F1B3D)
+       ========================================================================== */
+    #sidebar.sidebar-mahasiswa {
+        position: fixed !important;
+        top: var(--outer-gap) !important;
+        left: var(--outer-gap) !important;
+        bottom: var(--outer-gap) !important;
+        height: calc(100vh - (var(--outer-gap) * 2)) !important;
+        width: var(--sidebar-w) !important;
+        min-width: var(--sidebar-w) !important;
+        max-width: var(--sidebar-w) !important;
+        background: var(--mhs-navy) !important;
+        border: 1px solid rgba(56, 189, 248, 0.16) !important;
+        border-radius: 22px !important;
+        box-shadow: 0 14px 36px -10px rgba(9, 17, 39, 0.35) !important;
+        transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        overflow-x: hidden !important;
+        z-index: 1030;
+    }
+
+    .main-content {
+        margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+        width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+        min-height: 100vh;
+        padding: 0 !important;
+        transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    .sidebar-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 0.9rem 0.9rem 1rem;
+        gap: 0.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        margin-bottom: 0.4rem;
+    }
+
+    .sidebar-brand-link {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        min-width: 0;
+        background: none !important;
+    }
+
+    .sidebar-logo-box {
+        cursor: pointer;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        overflow: hidden;
+        transition: transform 0.2s ease;
+    }
+
+    .sidebar-logo-box:hover {
+        background: rgba(2, 132, 199, 0.35);
+        border-color: rgba(56, 189, 248, 0.75);
+        transform: scale(1.04);
+    }
+
+    .sidebar-brand-text {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        font-weight: 800;
+        font-size: 0.98rem;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+    }
+
+    .sidebar-brand-text span {
+        color: var(--mhs-blue-light) !important;
+        -webkit-text-fill-color: var(--mhs-blue-light) !important;
+        font-weight: 700;
+        font-size: 0.88rem;
+    }
+
+    .btn-sidebar-collapse {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: rgba(255, 255, 255, 0.72);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+
+    .btn-sidebar-collapse:hover {
+        background: rgba(2, 132, 199, 0.24);
+        color: #FFFFFF;
+        border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .sidebar-section-label {
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        padding: 0.7rem 0.85rem 0.35rem;
+        white-space: nowrap;
+    }
+
+    .sidebar-menu-item-wrap {
+        position: relative;
+    }
+
+    #sidebar.sidebar-mahasiswa .nav-link-custom {
+        display: flex !important;
+        align-items: center !important;
+        padding: 0.62rem 0.85rem !important;
+        margin-bottom: 0.2rem !important;
+        border-radius: 10px !important;
+        color: rgba(255, 255, 255, 0.74) !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        text-decoration: none;
+        white-space: nowrap;
+        position: relative;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    #sidebar.sidebar-mahasiswa .nav-link-custom i.menu-main-icon {
+        margin-right: 0.75rem !important;
+        flex-shrink: 0;
+        opacity: 0.88;
+        display: inline-flex !important;
+        visibility: visible !important;
+        font-size: 1.1rem !important;
+    }
+
+    #sidebar.sidebar-mahasiswa .nav-link-custom:hover {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #FFFFFF !important;
+    }
+
+    #sidebar.sidebar-mahasiswa .nav-link-custom.active {
+        background: rgba(2, 132, 199, 0.14) !important;
+        color: #FFFFFF !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    #sidebar.sidebar-mahasiswa .nav-link-custom.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 7px;
+        bottom: 7px;
+        width: 3px;
+        border-radius: 0 4px 4px 0;
+        background: var(--mhs-blue-light);
+        box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+    }
+
+    #sidebar.sidebar-mahasiswa .nav-link-custom.active i.menu-main-icon {
+        color: var(--mhs-blue-light) !important;
+        opacity: 1;
+    }
+
+    #sidebar.sidebar-mahasiswa .sidebar-sliding-sideline {
+        display: none !important;
+    }
+
+    .sidebar-count-pill {
+        padding: 0.12rem 0.45rem;
+        border-radius: 999px;
+        background: rgba(2, 132, 199, 0.18);
+        color: var(--mhs-blue-light);
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .sidebar-count-pill.orange {
+        background: rgba(217, 84, 30, 0.2);
+        color: #ff9f75;
+    }
+
+    .sidebar-mini-dot {
+        display: none;
+        position: absolute;
+        top: 6px;
+        right: 14px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--mhs-blue-light);
+    }
+
+    .sidebar-mini-dot.orange {
+        background: var(--mhs-orange-light);
+    }
+
+    .sidebar-menu .collapse .nav-link-custom {
+        padding: 0.48rem 0.75rem !important;
+        font-size: 0.83rem !important;
+        color: rgba(255, 255, 255, 0.68) !important;
+    }
+
+    [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
+        transform: rotate(180deg);
+    }
+
+    .transition-icon {
+        transition: transform 0.25s ease;
+        font-size: 0.75rem;
+        opacity: 0.7;
+    }
+
+    /* Keadaan Collapsed Desktop */
+    @media (min-width: 768px) {
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa {
+            width: var(--sidebar-w-mini) !important;
+            min-width: var(--sidebar-w-mini) !important;
+            max-width: var(--sidebar-w-mini) !important;
+        }
+
+        html.sidebar-is-collapsed .main-content {
+            margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important;
+        }
+
+        html.sidebar-is-collapsed .sidebar-top-row {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 0.9rem 0.25rem 0.75rem;
+            gap: 0.55rem;
+        }
+
+        html.sidebar-is-collapsed .sidebar-brand-text,
+        html.sidebar-is-collapsed .sidebar-hide-mini,
+        html.sidebar-is-collapsed .sidebar-section-label,
+        html.sidebar-is-collapsed .sidebar-count-pill,
+        html.sidebar-is-collapsed .transition-icon,
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapse,
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapse.show,
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapsing {
+            display: none !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu-item-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            max-width: 44px !important;
+            padding: 0 !important;
+            margin: 0.25rem auto !important;
+            border-radius: 12px !important;
+            overflow: visible !important;
+            transform: none !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom.active {
+            background: rgba(2, 132, 199, 0.28) !important;
+            box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+            width: 44px !important;
+            height: 44px !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom.active::before,
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom::after {
+            display: none !important;
+            content: none !important;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom i.menu-main-icon,
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom .menu-main-icon {
+            margin: 0 !important;
+            padding: 0 !important;
+            font-size: 1.15rem !important;
+            line-height: 1 !important;
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+        }
+
+        html.sidebar-is-collapsed .sidebar-mini-dot {
+            display: block;
+            top: 4px;
+            right: 12px;
+            width: 7px;
+            height: 7px;
+        }
+
+        html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa > .sidebar-inner > div:last-child {
+            display: flex;
+            justify-content: center;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        #sidebar.sidebar-mahasiswa {
+            display: none !important;
+        }
+
+        .main-content {
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+    }
+</style>
+
+
+{% set _path = request.path if (request is defined and request.path is defined) else (request.url.path if (request is defined and request.url is defined) else '') %}
+{% set _logbook_stat = logbook_stat if (logbook_stat is defined and logbook_stat) else none %}
+{% set _pengajuan = pengajuan if (pengajuan is defined and pengajuan) else none %}
+{% set _sidang = sidang if (sidang is defined and sidang) else none %}
+{% set _pengajuan_ta = pengajuan_ta if (pengajuan_ta is defined and pengajuan_ta) else none %}
+
+{% set _fallback_acc = approved_count if (approved_count is defined and approved_count is not none) else (acc_count if (acc_count is defined and acc_count is not none) else 0) %}
+{% set acc = _logbook_stat.total_acc if (_logbook_stat and _logbook_stat.total_acc is defined and _logbook_stat.total_acc is not none) else _fallback_acc %}
+{% set lulus = _sidang and (_sidang.nilai_akhir is defined) and (_sidang.nilai_akhir is not none) %}
+{% set ta_ok = _pengajuan_ta and (_pengajuan_ta.status_final is defined) and (_pengajuan_ta.status_final == 'accepted') %}
+
+{% set is_kp_route = _path.startswith('/mahasiswa/') and not _path.startswith('/mahasiswa/ta') %}
+{% set is_ta_route = _path.startswith('/mahasiswa/ta') %}
+
+<div id="sidebar" class="sidebar sidebar-mahasiswa d-flex flex-column">
+    <div class="sidebar-inner d-flex flex-column h-100">
+        <!-- Header Brand + Tombol Toggle Collapse -->
+        <div class="flex-shrink-0">
+            <div class="sidebar-top-row">
+                <a href="/dashboard/mahasiswa" class="sidebar-brand-link" title="SIKAP Mahasiswa">
+                    <div class="sidebar-logo-box" id="sidebarLogoToggle" role="button" tabindex="0" title="Perkecil / Perbesar Sidebar">
+                        <img src="/static/img/logo_sikap.png" alt="Logo SIKAP" style="width: 125%; height: 125%; object-fit: cover; object-position: center top;">
+                    </div>
+                    <span class="sidebar-brand-text">SIKAP <span>MAHASISWA</span></span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Menu Navigasi Tengah -->
+        <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none;">
+            <nav class="sidebar-menu px-2">
+                <div class="sidebar-section-label">MENU</div>
+
+                <!-- Dashboard -->
+                <div class="sidebar-menu-item-wrap">
+                    <a href="/dashboard/mahasiswa" class="nav-link-custom {% if _path == '/dashboard/mahasiswa' %}active{% endif %}" title="Dashboard">
+                        <i class="bi bi-grid-1x2 menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Dashboard</span>
+                    </a>
+                </div>
+
+                <!-- Kerja Praktik -->
+                <div class="sidebar-menu-item-wrap">
+                    <a class="nav-link-custom justify-content-between text-decoration-none {% if is_kp_route %}active{% endif %}" data-bs-toggle="collapse" href="#menuKerjaPraktek" role="button" aria-expanded="{{ 'true' if is_kp_route else 'false' }}" aria-controls="menuKerjaPraktek" title="Kerja Praktik">
+                        <span class="d-flex align-items-center min-w-0">
+                            <i class="bi bi-briefcase menu-main-icon"></i>
+                            <span class="sidebar-hide-mini text-truncate">Kerja Praktik</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1 flex-shrink-0">
+                            <i class="bi bi-chevron-down transition-icon"></i>
+                        </span>
+                    </a>
+                    <span class="sidebar-mini-dot"></span>
+                    <div class="collapse {% if is_kp_route %}show{% endif %} ps-4 mt-1" id="menuKerjaPraktek">
+                        <a href="/mahasiswa/pengajuan" class="nav-link-custom sub-menu-link {% if _path == '/mahasiswa/pengajuan' %}active{% endif %}">
+                            <i class="bi bi-file-earmark-plus sub-menu-icon"></i>
+                            <span class="sub-menu-text">Pengajuan KP</span>
+                        </a>
+                        <a href="/mahasiswa/logbook" class="nav-link-custom sub-menu-link justify-content-between {% if _path == '/mahasiswa/logbook' %}active{% endif %}">
+                            <span class="d-flex align-items-center min-w-0">
+                                <i class="bi bi-journal-check sub-menu-icon"></i>
+                                <span class="sub-menu-text text-truncate">Logbook KP</span>
+                            </span>
+                            <span class="sidebar-count-pill {{ 'orange' if acc < 6 else '' }}">{{ acc }}/6</span>
+                        </a>
+                        <a href="/mahasiswa/sidang" class="nav-link-custom sub-menu-link {% if _path == '/mahasiswa/sidang' %}active{% endif %}">
+                            <i class="bi bi-mortarboard sub-menu-icon"></i>
+                            <span class="sub-menu-text">Daftar Sidang KP</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tugas Akhir -->
+                <div class="sidebar-menu-item-wrap">
+                    <a class="nav-link-custom justify-content-between text-decoration-none {% if is_ta_route %}active{% endif %}" data-bs-toggle="collapse" href="#menuTugasAkhir" role="button" aria-expanded="{{ 'true' if is_ta_route else 'false' }}" aria-controls="menuTugasAkhir" title="Tugas Akhir">
+                        <span class="d-flex align-items-center min-w-0">
+                            <i class="bi bi-journal-richtext menu-main-icon"></i>
+                            <span class="sidebar-hide-mini text-truncate">Tugas Akhir</span>
+                        </span>
+                        <span class="d-flex align-items-center gap-1 flex-shrink-0">
+                            <span class="sidebar-count-pill orange">{{ 'OK' if ta_ok else ('!' if lulus else '•') }}</span>
+                            <i class="bi bi-chevron-down transition-icon"></i>
+                        </span>
+                    </a>
+                    <span class="sidebar-mini-dot orange"></span>
+                    <div class="collapse {% if is_ta_route %}show{% endif %} ps-4 mt-1" id="menuTugasAkhir">
+                        <a href="/mahasiswa/ta/pengajuan" class="nav-link-custom sub-menu-link {% if _path == '/mahasiswa/ta/pengajuan' %}active{% endif %}">
+                            <i class="bi bi-journal-plus sub-menu-icon"></i>
+                            <span class="sub-menu-text">Pengajuan TA</span>
+                        </a>
+                        <a href="/mahasiswa/ta/logbook" class="nav-link-custom sub-menu-link {% if _path == '/mahasiswa/ta/logbook' %}active{% endif %}">
+                            <i class="bi bi-journal-bookmark sub-menu-icon"></i>
+                            <span class="sub-menu-text">Logbook TA</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section-label mt-2">GENERAL</div>
+
+                <!-- Profil Saya -->
+                <div class="sidebar-menu-item-wrap">
+                    <a href="/profil" class="nav-link-custom {% if _path == '/profil' %}active{% endif %}" title="Profil Saya">
+                        <i class="bi bi-person-gear menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Profil Saya</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Footer Sidebar -->
+        <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto" style="border-top: 1px solid rgba(255, 255, 255, 0.07);">
+            <a href="/logout" class="nav-link-custom text-danger m-0 w-100" title="Logout">
+                <i class="bi bi-box-arrow-right menu-main-icon"></i>
+                <span class="sidebar-hide-mini">Logout</span>
+            </a>
+        </div>
+    </div>
+</div>

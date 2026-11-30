@@ -130,7 +130,7 @@ body {
         transition: opacity .3s ease, visibility 0s .3s;
     }
     body.sidebar-open .sidebar-backdrop { opacity: 1; visibility: visible; transition-delay: 0s; }
-    body.sidebar-open { overflow: hidden; }
+    body.sidebar-open { overflow-x: hidden; }
 }
 
 @media (max-width: 575.98px) {
@@ -2067,3 +2067,26 @@ body #sidebar.sidebar-dosen .nav-link-custom.active i {
     animation-timing-function: ease-in-out;
 }
 
+@media (min-width: 768px) {
+  #sidebar.sidebar-mahasiswa {
+    width: 256px;
+    min-width: 256px;
+    max-width: 256px;
+    flex: 0 0 256px;
+    border-radius: 24px;
+    transition: width 0.2s ease, min-width 0.2s ease, max-width 0.2s ease;
+  }
+
+  html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa {
+    width: 76px;
+    min-width: 76px;
+    max-width: 76px;
+    flex: 0 0 76px;
+  }
+
+  #sidebar.sidebar-mahasiswa .nav-link-custom,
+  #sidebar.sidebar-mahasiswa .sub-menu-text,
+  #sidebar.sidebar-mahasiswa .sidebar-count-pill {
+    white-space: nowrap;
+  }
+}

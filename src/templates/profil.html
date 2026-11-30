@@ -1,530 +1,1417 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil Akun - SIKAP</title>
+    <title>Profil & Pengaturan Akun - SIKAP</title>
+
+    <!-- Cegah FOUC Tema & Status Collapse Sidebar sebelum render -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            if (
+                localStorage.getItem('mhsSidebarCollapsed') === 'true' ||
+                localStorage.getItem('dosenSidebarCollapsed') === 'true' ||
+                localStorage.getItem('adminSidebarCollapsed') === 'true'
+            ) {
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            }
+        })();
+    </script>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <style>
-        /* ==========================================
-           TEMA KHUSUS SIDEBAR & HERO ADMIN (INDIGO)
-           ========================================== */
-        body #sidebar.sidebar-admin { background: linear-gradient(180deg, #0f172a 0%, #020617 100%) !important; border-right: 1px solid rgba(255, 255, 255, 0.08) !important; }
-        body #sidebar.sidebar-admin .fw-bold.fs-5 { color: #818cf8 !important; font-family: 'Sora', sans-serif; }
-        body #sidebar.sidebar-admin .fw-bold .text-indigo { color: #ffffff !important; }
-        body #sidebar.sidebar-admin .bg-indigo { background-color: #4f46e5 !important; color: #ffffff !important; border-radius: 12px !important; }
-        body #sidebar.sidebar-admin .nav-link-custom { color: rgba(255, 255, 255, 0.85) !important; }
-        body #sidebar.sidebar-admin .nav-link-custom:hover { background: rgba(255, 255, 255, 0.1) !important; color: #ffffff !important; transform: translateX(3px); }
-        body #sidebar.sidebar-admin .nav-link-custom.active { background: #ffffff !important; color: #3730a3 !important; font-weight: 700 !important; box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35) !important; transform: translateX(5px); }
-        body #sidebar.sidebar-admin .nav-link-custom.active i { color: #3730a3 !important; }
+        /* ==========================================================================
+           1. TOKEN WARNA ADAPTIF BERDASARKAN ROLE
+           ========================================================================== */
+        :root {
+            --role-primary: #0284c7;
+            --role-primary-hover: #0369a1;
+            --role-primary-light: #38bdf8;
+            --role-primary-soft: rgba(2, 132, 199, 0.12);
+            --role-primary-border: rgba(2, 132, 199, 0.28);
+            --role-hero-start: #0f1b3d;
+            --role-hero-mid: #16376b;
+            --role-hero-end: #0284c7;
+            --role-accent: #0284c7;
+            --sikap-navy: #0f172a;
+            --sikap-white: #ffffff;
+            --bento-bg: #e7edf5;
+            --bento-border: #cbd5e1;
+            --outer-gap: 12px;
+            --sidebar-w: 248px;
+            --sidebar-w-mini: 72px;
+        }
 
-        .hero-banner-sub-admin { background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 20px; padding: 2rem; color: #ffffff !important; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.3) !important; position: relative; overflow: hidden; margin-bottom: 1.75rem; }
-        .hero-banner-sub-admin::after { content: ''; position: absolute; right: -20px; bottom: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(129, 140, 248, 0.3) 0%, transparent 70%); pointer-events: none; }
-        .badge-admin-hero { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); color: #a5b4fc; font-size: 0.78rem; font-weight: 600; padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.1); }
-        
-        .btn-indigo { background-color: #4f46e5 !important; color: #ffffff !important; border: none; }
-        .btn-indigo:hover { background-color: #4338ca !important; color: #ffffff !important; }
-        .bg-indigo { background-color: #4f46e5 !important; }
-        .text-indigo { color: #4f46e5 !important; }
+        body.role-dosen {
+            --role-primary: #0284c7;
+            --role-primary-hover: #0369a1;
+            --role-primary-light: #38bdf8;
+            --role-primary-soft: rgba(2, 132, 199, 0.12);
+            --role-primary-border: rgba(2, 132, 199, 0.28);
+            --role-hero-start: #0f1b3d;
+            --role-hero-mid: #16376b;
+            --role-hero-end: #0284c7;
+            --role-accent: #d9541e;
+        }
 
-        /* ==========================================
-           TEMA KHUSUS SIDEBAR & HERO DOSEN (NAVY + ORANGE)
-           ========================================== */
-        body #sidebar.sidebar-dosen { background: linear-gradient(180deg, #0b1f40 0%, #061226 100%) !important; border-right: 1px solid rgba(255, 255, 255, 0.08) !important; }
-        body #sidebar.sidebar-dosen .fw-bold.fs-5 { color: #38bdf8 !important; font-family: 'Sora', sans-serif; }
-        body #sidebar.sidebar-dosen .fw-bold .text-primary { color: #ffffff !important; }
-        body #sidebar.sidebar-dosen .nav-link-custom { color: rgba(255, 255, 255, 0.85) !important; }
-        body #sidebar.sidebar-dosen .nav-link-custom:hover { background: rgba(255, 255, 255, 0.12) !important; color: #ffffff !important; transform: translateX(3px); }
-        body #sidebar.sidebar-dosen .nav-link-custom.active { background: #0f5bb9 !important; color: #ffffff !important; font-weight: 700 !important; box-shadow: 0 6px 20px rgba(15, 91, 185, 0.35) !important; transform: translateX(5px); }
-        body #sidebar.sidebar-dosen .nav-link-custom.active i { color: #ffffff !important; }
+        body.role-admin {
+            --role-primary: #4f46e5;
+            --role-primary-hover: #4338ca;
+            --role-primary-light: #818cf8;
+            --role-primary-soft: rgba(79, 70, 229, 0.12);
+            --role-primary-border: rgba(79, 70, 229, 0.28);
+            --role-hero-start: #0f172a;
+            --role-hero-mid: #1e1b4b;
+            --role-hero-end: #4f46e5;
+            --role-accent: #4f46e5;
+        }
 
-        .hero-banner-sub-dosen { background: linear-gradient(135deg, #0b1f40 0%, #061226 100%) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 20px; padding: 2rem; color: #ffffff !important; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; box-shadow: 0 10px 30px -5px rgba(6, 18, 38, 0.3) !important; position: relative; overflow: hidden; margin-bottom: 1.75rem; }
-        .hero-banner-sub-dosen::after { content: ''; position: absolute; right: -20px; bottom: -40px; width: 200px; height: 200px; background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%); pointer-events: none; }
-        .badge-dosen-hero { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); color: #ea580c; font-size: 0.78rem; font-weight: 600; padding: 5px 14px; border-radius: 20px; border: 1px solid rgba(234, 88, 12, 0.5); }
+        body.role-kaprodi {
+            --role-primary: #0d9488;
+            --role-primary-hover: #0f766e;
+            --role-primary-light: #2dd4bf;
+            --role-primary-soft: rgba(13, 148, 136, 0.12);
+            --role-primary-border: rgba(13, 148, 136, 0.28);
+            --role-hero-start: #0f172a;
+            --role-hero-mid: #134e4a;
+            --role-hero-end: #0d9488;
+            --role-accent: #f59e0b;
+        }
 
-        /* Dark Orange Custom Accent */
-        .text-dark-orange { color: #ea580c !important; }
-        .bg-dark-orange { background-color: #ea580c !important; color: white !important; }
-        .border-dark-orange { border-color: #ea580c !important; }
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
 
-        /* ==========================================
-           TEMA KAPRODI & UMUM
-           ========================================== */
-        body #sidebar.sidebar-kaprodi .bg-dark { background-color: #212529 !important; color: #ffffff !important; }
-        
-        .hero-sub-title { font-family: 'Sora', sans-serif; font-size: 1.55rem; font-weight: 700; color: #ffffff !important; margin: 0.4rem 0 0.25rem 0; }
-        .hero-sub-subtitle { color: rgba(255, 255, 255, 0.8) !important; font-size: 0.9rem; margin: 0; }
-        
-        /* Modern Bento/SaaS Card */
-        .card-modern-v2 { background: #ffffff; border-radius: 20px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03); overflow: hidden; }
-        
-        .custom-tab-pills .nav-link { color: #64748b; font-weight: 600; font-size: 0.88rem; padding: 0.65rem 1.25rem; border-radius: 12px; transition: all 0.2s ease; }
-        .custom-tab-pills .nav-link:hover { color: #0f172a; background: #f1f5f9; }
-        
-        /* Warna tab aktif berdasarkan role */
-        .custom-tab-pills.role-tab-mahasiswa .nav-link.active { background-color: #0F5BB9 !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(15, 91, 185, 0.25); }
-        .custom-tab-pills.role-tab-dosen .nav-link.active { background-color: #0F5BB9 !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(15, 91, 185, 0.25); }
-        .custom-tab-pills.role-tab-dosen .nav-link:hover:not(.active) { color: #ea580c; }
-        .custom-tab-pills.role-tab-admin .nav-link.active { background-color: #4f46e5 !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25); }
+        body, .main-content, .page {
+            background-color: var(--bento-bg) !important;
+            background-image: none !important;
+        }
 
-        /* Styling untuk sub-menu dropdown sidebar */
-        .sidebar-menu .collapse .nav-link-custom {
-            color: rgba(255, 255, 255, 0.75) !important;
+        .main-content {
+            margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+            min-height: 100vh;
+            padding: 0 !important;
+            transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        @media (min-width: 768px) {
+            html.sidebar-is-collapsed .main-content {
+                margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important;
+                width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important;
+            }
+        }
+
+        /* ==========================================================================
+           2. FALLBACK FLOATING SIDEBAR (MAHASISWA & KAPRODI)
+           ========================================================================== */
+        #sidebar.sidebar-fallback {
+            position: fixed !important;
+            top: var(--outer-gap) !important;
+            left: var(--outer-gap) !important;
+            bottom: var(--outer-gap) !important;
+            height: calc(100vh - (var(--outer-gap) * 2)) !important;
+            width: var(--sidebar-w) !important;
+            min-width: var(--sidebar-w) !important;
+            max-width: var(--sidebar-w) !important;
+            background: #0f1b3d !important;
+            border: 1px solid rgba(56, 189, 248, 0.16) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 36px -10px rgba(9, 17, 39, 0.35) !important;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            overflow-x: hidden !important;
+            z-index: 1030;
+        }
+
+        #sidebar.sidebar-fallback .sidebar-top-row {
+            display: flex;
+            align-items: center;
+            padding: 1rem 0.9rem 0.9rem 1rem;
+            gap: 0.65rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 0.4rem;
+        }
+
+        #sidebar.sidebar-fallback .sidebar-logo-box {
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        #sidebar.sidebar-fallback .sidebar-brand-text {
+            color: #ffffff !important;
+            font-weight: 800;
+            font-size: 0.98rem;
+            white-space: nowrap;
+        }
+
+        #sidebar.sidebar-fallback .sidebar-brand-text span {
+            color: var(--role-primary-light) !important;
+            font-weight: 700;
             font-size: 0.88rem;
         }
-        .sidebar-menu .collapse .nav-link-custom:hover {
+
+        #sidebar.sidebar-fallback .sidebar-section-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0.7rem 0.85rem 0.35rem;
+            white-space: nowrap;
+        }
+
+        #sidebar.sidebar-fallback .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            padding: 0.62rem 0.85rem !important;
+            margin-bottom: 0.2rem !important;
+            border-radius: 10px !important;
+            color: rgba(255, 255, 255, 0.74) !important;
+            font-size: 0.88rem !important;
+            font-weight: 500 !important;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        #sidebar.sidebar-fallback .nav-link-custom i.menu-main-icon {
+            margin-right: 0.75rem !important;
+            font-size: 1.1rem !important;
+            flex-shrink: 0;
+        }
+
+        #sidebar.sidebar-fallback .nav-link-custom:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
             color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.08) !important;
         }
-        [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
-            transform: rotate(180deg);
+
+        #sidebar.sidebar-fallback .nav-link-custom.active {
+            background: rgba(2, 132, 199, 0.16) !important;
+            color: #ffffff !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
         }
-        .transition-icon {
-            transition: transform 0.3s ease;
+
+        #sidebar.sidebar-fallback .nav-link-custom.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--role-primary-light);
+        }
+
+        #sidebar.sidebar-fallback .nav-link-custom.active i.menu-main-icon {
+            color: var(--role-primary-light) !important;
+        }
+
+        #sidebar.sidebar-fallback .sidebar-menu .collapse .nav-link-custom {
+            padding: 0.48rem 0.75rem !important;
+            font-size: 0.83rem !important;
+        }
+
+        #sidebar.sidebar-fallback .sub-menu-icon {
+            margin-right: 0.55rem;
+            font-size: 0.9rem;
+        }
+
+        @media (min-width: 768px) {
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback {
+                width: var(--sidebar-w-mini) !important;
+                min-width: var(--sidebar-w-mini) !important;
+                max-width: var(--sidebar-w-mini) !important;
+            }
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .sidebar-brand-text,
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .sidebar-hide-mini,
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .sidebar-section-label,
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .transition-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .sidebar-menu .collapse {
+                display: none !important;
+            }
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .sidebar-top-row {
+                justify-content: center;
+                padding: 0.9rem 0.25rem 0.75rem;
+            }
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .nav-link-custom {
+                justify-content: center !important;
+                width: 44px !important;
+                height: 44px !important;
+                padding: 0 !important;
+                margin: 0.25rem auto !important;
+            }
+            html.sidebar-is-collapsed #sidebar.sidebar-fallback .nav-link-custom i.menu-main-icon {
+                margin: 0 !important;
+            }
+        }
+
+        /* ==========================================================================
+           3. TOPBAR MEMBULAT
+           ========================================================================== */
+        .sikap-topbar {
+            position: relative;
+            z-index: 1020;
+            margin: var(--outer-gap) var(--outer-gap) 0 0;
+            background: var(--sikap-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 18px;
+            padding: 0.72rem 1.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
+        }
+
+        .topbar-search-box {
+            position: relative;
+            width: 100%;
+            max-width: 330px;
+        }
+
+        .topbar-search-input {
+            width: 100%;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 999px;
+            padding: 0.48rem 3.2rem 0.48rem 2.35rem;
+            font-size: 0.84rem;
+            color: var(--sikap-navy);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .topbar-search-input:focus {
+            background: var(--sikap-white);
+            border-color: var(--role-primary);
+            box-shadow: 0 0 0 3px var(--role-primary-soft);
+        }
+
+        .topbar-search-icon {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .topbar-kbd {
+            position: absolute;
+            right: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--sikap-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        .topbar-search-results {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--sikap-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+            padding: 0.45rem;
+            display: none;
+            z-index: 1050;
+        }
+
+        .topbar-search-results.show {
+            display: block;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--sikap-navy);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .search-result-item:hover {
+            background: var(--role-primary-soft);
+            color: var(--role-primary);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .topbar-icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            color: var(--sikap-navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .topbar-icon-btn:hover {
+            border-color: var(--role-primary);
+            color: var(--role-primary);
+        }
+
+        .topbar-profile-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid var(--role-primary-border);
+            text-decoration: none;
+        }
+
+        .topbar-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .topbar-avatar-initial {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--role-hero-start), var(--role-primary));
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar-user-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--sikap-navy);
+            line-height: 1.15;
+            max-width: 145px;
+        }
+
+        .topbar-user-sub {
+            font-size: 0.68rem;
+            color: #64748b;
+            line-height: 1.1;
+        }
+
+        .sikap-content-inner {
+            padding: 1.25rem var(--outer-gap) 2.25rem 0;
+        }
+
+        /* ==========================================================================
+           4. KOMPONEN BENTO PROFIL
+           ========================================================================== */
+        .bento-header-title {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            color: var(--sikap-navy);
+            line-height: 1.15;
+        }
+
+        .bento-header-sub {
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .bento-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 0.24rem 0.68rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid var(--role-primary-border);
+            background: var(--role-primary-soft);
+            color: var(--role-primary);
+        }
+
+        .bento-pill-tag.emerald {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+        }
+
+        .bento-pill-tag.accent {
+            border-color: rgba(217, 84, 30, 0.35);
+            background: rgba(217, 84, 30, 0.12);
+            color: #d9541e;
+        }
+
+        .btn-bento-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--role-primary) !important;
+            color: #ffffff !important;
+            border: 1px solid var(--role-primary) !important;
+            border-radius: 999px;
+            padding: 0.55rem 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 6px 16px var(--role-primary-soft) !important;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bento-role:hover {
+            background: var(--role-primary-hover) !important;
+            border-color: var(--role-primary-hover) !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-bento-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--sikap-white);
+            color: var(--sikap-navy) !important;
+            border: 1px solid var(--bento-border);
+            border-radius: 999px;
+            padding: 0.52rem 1.1rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bento-outline:hover {
+            border-color: var(--role-primary);
+            color: var(--role-primary) !important;
+        }
+
+        .bento-widget-card {
+            background-color: var(--sikap-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 22px;
+            padding: 1.5rem;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.04),
+                0 8px 20px -6px rgba(15, 23, 42, 0.07);
+        }
+
+        /* Kartu Avatar Kiri dengan Cover Gradient Role */
+        .profile-avatar-card {
+            padding: 0 !important;
+            overflow: hidden;
+        }
+
+        .profile-cover-banner {
+            height: 112px;
+            background: linear-gradient(135deg, var(--role-hero-start) 0%, var(--role-hero-mid) 58%, var(--role-hero-end) 100%);
+            position: relative;
+        }
+
+        .profile-avatar-wrapper {
+            margin-top: -56px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-avatar-img {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--sikap-white);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+            background: var(--sikap-white);
+        }
+
+        .profile-avatar-fallback {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--role-hero-start), var(--role-primary));
+            color: #ffffff;
+            font-size: 2.75rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid var(--sikap-white);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
+        }
+
+        .profile-online-dot {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 3px solid var(--sikap-white);
+        }
+
+        .profile-meta-list {
+            background: #f8fafc;
+            border: 1px solid rgba(203, 213, 225, 0.75);
+            border-radius: 16px;
+            padding: 0.85rem 1rem;
+            text-align: left;
+        }
+
+        .profile-meta-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.45rem 0;
+            font-size: 0.82rem;
+            border-bottom: 1px dashed rgba(203, 213, 225, 0.8);
+        }
+
+        .profile-meta-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .profile-meta-item:first-child {
+            padding-top: 0;
+        }
+
+        /* Tab Pills Modern */
+        .bento-tab-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            padding: 0.35rem;
+        }
+
+        .bento-tab-pills .nav-link {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 0.84rem;
+            padding: 0.52rem 1rem;
+            border-radius: 12px;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .bento-tab-pills .nav-link:hover:not(.active) {
+            color: var(--sikap-navy);
+            background: rgba(15, 23, 42, 0.04);
+        }
+
+        .bento-tab-pills .nav-link.active {
+            background-color: var(--role-primary) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px var(--role-primary-soft);
+        }
+
+        /* Form Input Bento */
+        .bento-input {
+            background-color: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 12px;
+            font-size: 0.88rem;
+            padding: 0.58rem 0.85rem;
+            color: var(--sikap-navy);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .bento-input:focus {
+            background-color: var(--sikap-white);
+            border-color: var(--role-primary);
+            box-shadow: 0 0 0 3px var(--role-primary-soft);
+        }
+
+        .bento-input:disabled,
+        .bento-input[readonly] {
+            background-color: #eef2f6;
+            color: #475569;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+
+        .bento-sub-box {
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            padding: 1.15rem;
+        }
+
+        .icon-avatar-md {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            background: var(--role-primary-soft);
+            color: var(--role-primary);
+            flex-shrink: 0;
+        }
+
+        /* ==========================================================================
+           5. MOBILE RESPONSIVE
+           ========================================================================== */
+        @media (max-width: 767.98px) {
+            #sidebar.sidebar-fallback {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+            .sikap-topbar {
+                margin: 0.6rem 0.85rem 0;
+                padding: 0.65rem 0.85rem;
+            }
+            .sikap-content-inner {
+                padding: 0.9rem 0.85rem 2rem;
+            }
+            .topbar-kbd, .topbar-user-info {
+                display: none !important;
+            }
+            .topbar-profile-pill {
+                padding: 0.2rem;
+            }
+        }
+
+        /* ==========================================================================
+           6. DARK MODE
+           ========================================================================== */
+        [data-bs-theme="dark"] body,
+        [data-bs-theme="dark"] .main-content,
+        [data-bs-theme="dark"] .page {
+            background-color: #030712 !important;
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .sikap-topbar,
+        [data-bs-theme="dark"] .bento-widget-card {
+            background-color: #0f172a !important;
+            border-color: rgba(148, 163, 184, 0.2) !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-search-input,
+        [data-bs-theme="dark"] .topbar-icon-btn,
+        [data-bs-theme="dark"] .topbar-profile-pill,
+        [data-bs-theme="dark"] .topbar-search-results,
+        [data-bs-theme="dark"] .bento-tab-pills,
+        [data-bs-theme="dark"] .profile-meta-list,
+        [data-bs-theme="dark"] .bento-sub-box,
+        [data-bs-theme="dark"] .btn-bento-outline,
+        [data-bs-theme="dark"] .bento-input {
+            background-color: #020617 !important;
+            border-color: rgba(148, 163, 184, 0.24) !important;
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .bento-input:disabled,
+        [data-bs-theme="dark"] .bento-input[readonly] {
+            background-color: rgba(2, 6, 23, 0.65) !important;
+            color: #94a3b8 !important;
+        }
+
+        [data-bs-theme="dark"] .profile-avatar-img,
+        [data-bs-theme="dark"] .profile-avatar-fallback,
+        [data-bs-theme="dark"] .profile-online-dot {
+            border-color: #0f172a !important;
+        }
+
+        [data-bs-theme="dark"] .bento-header-title,
+        [data-bs-theme="dark"] .topbar-user-name,
+        [data-bs-theme="dark"] .search-result-item,
+        [data-bs-theme="dark"] .dark-text-white,
+        [data-bs-theme="dark"] .form-label {
+            color: #ffffff !important;
+        }
+
+        [data-bs-theme="dark"] .bento-header-sub,
+        [data-bs-theme="dark"] .topbar-user-sub,
+        [data-bs-theme="dark"] .text-muted,
+        [data-bs-theme="dark"] .text-secondary,
+        [data-bs-theme="dark"] .bento-tab-pills .nav-link:not(.active) {
+            color: rgba(226, 232, 240, 0.72) !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag {
+            background: rgba(56, 189, 248, 0.16) !important;
+            border-color: rgba(56, 189, 248, 0.35) !important;
+            color: #7dd3fc !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag.emerald {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: rgba(16, 185, 129, 0.4) !important;
+            color: #6ee7b7 !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag.accent {
+            background: rgba(245, 158, 11, 0.2) !important;
+            border-color: rgba(245, 158, 11, 0.4) !important;
+            color: #fcd34d !important;
+        }
+
+        [data-bs-theme="dark"] .border-bottom,
+        [data-bs-theme="dark"] .border-top {
+            border-color: rgba(148, 163, 184, 0.2) !important;
         }
     </style>
 </head>
-<body>
-    {% set role_color = 'primary' %}
-    {% set logo_bg = '#002244' %}
-    
-    {% if session.role == 'dosen' %}
-        {% set role_color = 'warning' %}
-        {% set logo_bg = '#002244' %}
-    {% elif session.role == 'admin' %}
-        {% set role_color = 'indigo' %}
-        {% set logo_bg = '#4f46e5' %}
-    {% elif session.role == 'kaprodi' %}
-        {% set role_color = 'dark' %}
-        {% set logo_bg = '#212529' %}
-    {% endif %}
+<body class="role-{{ session.role or 'mahasiswa' }}">
+    {% set current_role = session.role or 'mahasiswa' %}
+    {% set nama_tampil = (user.nama if (user is defined and user and user.nama) else session.nama) or 'Pengguna SIKAP' %}
+    {% set id_tampil = (user.nidn if (current_role in ['dosen', 'kaprodi'] and user and user.nidn) else (user.username if (user is defined and user and user.username) else session.username)) or '-' %}
+    {% set role_label = 'Administrator Sistem' if current_role == 'admin' else ('Ketua Program Studi' if current_role == 'kaprodi' else ('Dosen Pembimbing & Penguji' if current_role == 'dosen' else 'Mahasiswa Aktif')) %}
 
-    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-    <!-- Sidebar Navigation Dinamis Berdasarkan Role -->
-    <div id="sidebar" class="sidebar shadow-sm vh-100 d-flex flex-column {% if session.role == 'dosen' %}sidebar-dosen{% elif session.role == 'admin' %}sidebar-admin{% elif session.role == 'kaprodi' %}sidebar-kaprodi{% endif %}">
-        <div class="sidebar-inner d-flex flex-column h-100">
-            
-            <!-- HEADER: LOGO & PROFIL -->
-            <div class="flex-shrink-0">
-                <a href="/" class="d-flex align-items-center justify-content-center text-decoration-none text-white pt-4 pb-2 gap-2">
-                    <div class="rounded p-1 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; background-color: {{ logo_bg }};">
-                        <img src="/static/img/logo_sikap.png" alt="Logo SIKAP" style="width: 130%; height: 130%; object-fit: cover; object-position: center top;">
+    <!-- 1. SIDEBAR DINAMIS SESUAI ROLE -->
+    <!-- 1. SIDEBAR DINAMIS SESUAI ROLE -->
+    {% if current_role == 'admin' %}
+        {% include '_sidebar_admin.html' %}
+    {% elif current_role == 'dosen' %}
+        {% include '_sidebar_dosen.html' %}
+    {% elif current_role == 'mahasiswa' %}
+        {% include '_sidebar_mahasiswa.html' %}
+    {% else %}
+        <!-- Floating Rounded Sidebar khusus Kaprodi -->
+        <div id="sidebar" class="sidebar sidebar-fallback d-flex flex-column">
+            <div class="sidebar-inner d-flex flex-column h-100">
+                <div class="sidebar-top-row flex-shrink-0">
+                    <button type="button" class="sidebar-logo-box" id="fallbackSidebarCollapseBtn" title="Ciutkan / Perluas Sidebar">
+                        <img src="{{ url_for('static', filename='img/logo_sikap.png') }}" alt="Logo SIKAP" style="width: 130%; height: 130%; object-fit: cover; object-position: center top;">
+                    </button>
+                    <div class="sidebar-brand-text">
+                        SIKAP <span>Kaprodi</span>
                     </div>
-                    <span class="fw-bold fs-5 tracking-wide">SIKAP 
-                        {% if session.role == 'dosen' %}<span class="text-primary">Dosen</span>
-                        {% elif session.role == 'admin' %}<span class="text-indigo">Admin</span>
-                        {% elif session.role == 'kaprodi' %}<span class="text-warning">Kaprodi</span>
-                        {% else %}<span class="text-primary">Mahasiswa</span>{% endif %}
-                    </span>
-                </a>
+                </div>
 
-                <!-- PROFIL CENTERED -->
-                <div class="sidebar-profile-centered text-center py-2 border-bottom border-light border-opacity-10 mb-2">
-                    <a href="/profil" class="text-decoration-none d-block user-profile-link active" style="transition: transform 0.2s ease;">
-                        <div class="position-relative d-inline-block mb-2">
-                            {% if user and user.foto_profil %}
-                                <img src="/uploads/profil/{{ user.foto_profil }}" class="rounded-circle shadow-lg border border-2 {% if session.role == 'dosen' %}border-primary{% else %}border-{{ role_color }}{% endif %} border-opacity-75" style="width: 100px; height: 100px; object-fit: cover;">
-                            {% else %}
-                                <div class="bg-{% if session.role == 'dosen' %}primary{% else %}{{ role_color }}{% endif %} text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg mx-auto fw-bold fs-3 border border-2 border-white border-opacity-25" style="width: 100px; height: 100px;">
-                                    {{ (user.nama if (user and user.nama) else session.nama)[0] | upper }}
-                                </div>
-                            {% endif %}
-                            
-                            <span class="position-absolute bottom-0 end-0 p-1 {% if session.role == 'dosen' %}bg-success{% else %}bg-success{% endif %} border border-2 border-dark rounded-circle" style="transform: translate(-10%, -10%); width: 15px; height: 15px;" title="Online"></span>
-                        </div>
-                        <h6 class="text-white fw-bold mb-0 text-truncate px-3" style="font-size: 0.9rem;">
-                            {{ user.nama if user else session.nama }}
-                        </h6>
-                        <small class="text-white-50 text-capitalize" style="font-size: 0.75rem;">{{ session.role }}</small>
+                <div class="flex-grow-1 overflow-y-auto px-2 pb-2" style="scrollbar-width: none;">
+                    <div class="sidebar-section-label">Menu Utama</div>
+                    <nav class="sidebar-menu">
+                        <a href="/dashboard/kaprodi" class="nav-link-custom">
+                            <i class="bi bi-grid-1x2-fill menu-main-icon"></i>
+                            <span class="sidebar-hide-mini">Dashboard Kaprodi</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto border-top border-light border-opacity-10">
+                    <a href="/profil" class="nav-link-custom active mb-1">
+                        <i class="bi bi-person-circle menu-main-icon"></i>
+                        <span class="sidebar-hide-mini">Profil Saya</span>
+                    </a>
+                    <a href="/logout" class="nav-link-custom text-danger m-0">
+                        <i class="bi bi-box-arrow-right menu-main-icon text-danger"></i>
+                        <span class="sidebar-hide-mini">Logout</span>
                     </a>
                 </div>
             </div>
+        </div>
+    {% endif %}
+   
 
-            <!-- MENU TENGAH SESUAI ROLE DENGAN DROPDOWN -->
-            <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none; -ms-overflow-style: none;">
-                <nav class="sidebar-menu px-2">
-                    {% if session.role == 'mahasiswa' %}
-                        <a href="/dashboard/mahasiswa" class="nav-link-custom mb-1 rounded-3">
-                            <i class="bi bi-house-door me-3 fs-5"></i> Dashboard
-                        </a>
-
-                        <!-- DROPDOWN KERJA PRAKTIK -->
-                        <div class="mb-1">
-                            <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuKerjaPraktek" role="button" aria-expanded="false" aria-controls="menuKerjaPraktek">
-                                <span><i class="bi bi-briefcase me-3 fs-5"></i> Kerja Praktik</span>
-                                <i class="bi bi-chevron-down small transition-icon"></i>
-                            </a>
-                            <div class="collapse ps-3 mt-1" id="menuKerjaPraktek">
-                                <a href="/mahasiswa/pengajuan" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Pengajuan KP
-                                </a>
-                                <a href="/mahasiswa/logbook" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook KP
-                                </a>
-                                <a href="/mahasiswa/sidang" class="nav-link-custom rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Daftar Sidang KP
-                                </a>
-                            </div>
-                        </div>
-
-                
-
-                        <!-- DROPDOWN TUGAS AKHIR -->
-                        <div class="mb-1">
-                            <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuTugasAkhir" role="button" aria-expanded="false" aria-controls="menuTugasAkhir">
-                                <span><i class="bi bi-journal-richtext me-3 fs-5"></i> Tugas Akhir</span>
-                                <i class="bi bi-chevron-down small transition-icon"></i>
-                            </a>
-                            <div class="collapse ps-3 mt-1" id="menuTugasAkhir">
-                                <a href="/mahasiswa/ta/pengajuan" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Pengajuan TA
-                                </a>
-                                <a href="/mahasiswa/ta/logbook" class="nav-link-custom rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook TA
-                                </a>
-                            </div>
-                        </div>
-                    {% elif session.role == 'dosen' %}
-                        <a href="/dashboard/dosen" class="nav-link-custom mb-1 rounded-3">
-                            <i class="bi bi-house-door me-3 fs-5"></i> Dashboard
-                        </a>
-                        
-                        <!-- DROPDOWN KERJA PRAKTIK DOSEN -->
-                        <div class="mb-1">
-                            <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuKerjaPraktekDosen" role="button" aria-expanded="false" aria-controls="menuKerjaPraktekDosen">
-                                <span><i class="bi bi-briefcase me-3 fs-5"></i> Kerja Praktik</span>
-                                <i class="bi bi-chevron-down small transition-icon"></i>
-                            </a>
-                            <div class="collapse ps-3 mt-1" id="menuKerjaPraktekDosen">
-                                <a href="/dosen/logbook" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook KP
-                                </a>
-                                <a href="/dosen/jadwal_menguji" class="nav-link-custom rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Jadwal Menguji KP
-                                </a>
-                            </div>
-                        </div>
-
-                       
-
-                        <!-- DROPDOWN TUGAS AKHIR DOSEN -->
-                        <div class="mb-1">
-                            <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuTugasAkhirDosen" role="button" aria-expanded="false" aria-controls="menuTugasAkhirDosen">
-                                <span><i class="bi bi-journal-richtext me-3 fs-5"></i> Tugas Akhir</span>
-                                <i class="bi bi-chevron-down small transition-icon"></i>
-                            </a>
-                            <div class="collapse ps-3 mt-1" id="menuTugasAkhirDosen">
-                                <a href="/dosen/ta" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Pengajuan TA
-                                </a>
-                                <a href="/dosen/ta/logbook" class="nav-link-custom rounded-3 py-2 d-block">
-                                    <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Logbook TA
-                                </a>
-                            </div>
-                        </div>
-                    {% elif session.role == 'admin' %}
-                        <a href="/dashboard/admin" class="nav-link-custom mb-1 rounded-3">
-                            <i class="bi bi-house-door me-3 fs-5"></i> Dashboard Admin
-                        </a>
-                        <a href="/admin/users" class="nav-link-custom mb-1 rounded-3">
-                            <i class="bi bi-people me-3 fs-5"></i> Manajemen User
-                        </a>
-                    {% else %}
-                        <a href="/dashboard/kaprodi" class="nav-link-custom mb-1 rounded-3">
-                            <i class="bi bi-house-door me-3 fs-5"></i> Dashboard Kaprodi
-                        </a>
-                    {% endif %}
-                </nav>
+    <!-- 2. AREA UTAMA + TOPBAR -->
+    <div class="main-content">
+        <header class="sikap-topbar">
+            <div class="topbar-search-box">
+                <i class="bi bi-search topbar-search-icon"></i>
+                <input type="text" id="profilQuickSearch" class="topbar-search-input" placeholder="Cari menu atau pengaturan akun..." autocomplete="off">
+                <span class="topbar-kbd">Ctrl K</span>
+                <div class="topbar-search-results" id="profilSearchResults"></div>
             </div>
-            
-            <!-- FOOTER: LOGOUT -->
-            <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto border-top border-light border-opacity-10">
-                <a href="/logout" class="nav-link-custom text-danger rounded-3 m-0 w-100 d-flex align-items-center">
-                    <i class="bi bi-box-arrow-right me-3 fs-5"></i> Logout
+
+            <div class="topbar-actions">
+                <button type="button" class="topbar-icon-btn" id="themeToggle" title="Ganti Tema (Light / Dark Mode)">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                </button>
+
+                <a href="/dashboard/{{ current_role }}" class="topbar-icon-btn" title="Kembali ke Dashboard">
+                    <i class="bi bi-grid-1x2"></i>
+                </a>
+
+                <a href="/profil" class="topbar-profile-pill">
+                    {% if user is defined and user and user.foto_profil %}
+                        <img src="/uploads/profil/{{ user.foto_profil }}" alt="Profil" class="topbar-avatar">
+                    {% else %}
+                        <span class="topbar-avatar-initial">{{ nama_tampil[0] | upper }}</span>
+                    {% endif %}
+                    <div class="topbar-user-info">
+                        <div class="topbar-user-name text-truncate">{{ nama_tampil }}</div>
+                        <div class="topbar-user-sub text-capitalize">{{ current_role }}</div>
+                    </div>
                 </a>
             </div>
-            
+        </header>
+
+        <div class="page sikap-content-inner">
+            {% include '_flash.html' ignore missing %}
+
+            <!-- HEADER BENTO -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="bento-pill-tag"><i class="bi bi-person-badge-fill"></i> Pengaturan Akun</span>
+                        <span class="bento-pill-tag emerald"><i class="bi bi-check-circle-fill"></i> Akun Terverifikasi</span>
+                    </div>
+                    <h1 class="bento-header-title mb-1">Profil &amp; Keamanan Akun</h1>
+                    <p class="bento-header-sub mb-0">Kelola biodata diri, informasi akademik/kepegawaian, foto profil, dan kata sandi akun Anda.</p>
+                </div>
+
+                <a href="/dashboard/{{ current_role }}" class="btn-bento-outline">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
+
+            <!-- KONTEN UTAMA BENTO (KIRI: AVATAR & RINGKASAN | KANAN: TAB FORM) -->
+            <div class="row g-4">
+                <!-- KOLOM KIRI: KARTU IDENTITAS & FOTO PROFIL -->
+                <div class="col-lg-4">
+                    <div class="bento-widget-card profile-avatar-card text-center h-100 d-flex flex-column">
+                        <div class="profile-cover-banner"></div>
+
+                        <div class="px-4 pb-4 flex-grow-1 d-flex flex-column">
+                            <form action="/profil/upload-foto" method="POST" enctype="multipart/form-data" id="formFoto">
+                                <div class="profile-avatar-wrapper mb-3">
+                                    {% if user is defined and user and user.foto_profil %}
+                                        <img src="/uploads/profil/{{ user.foto_profil }}" alt="Avatar" id="avatarPreviewImg" class="profile-avatar-img">
+                                    {% else %}
+                                        <div class="profile-avatar-fallback" id="avatarPreviewFallback">
+                                            {{ nama_tampil[0] | upper }}
+                                        </div>
+                                    {% endif %}
+                                    <span class="profile-online-dot" title="Status Online"></span>
+                                </div>
+
+                                <h5 class="fw-bold dark-text-white mb-1">{{ nama_tampil }}</h5>
+                                <p class="text-muted small mb-2">{{ id_tampil }} &bull; {{ user.prodi or 'Informatika' }}</p>
+
+                                <div class="mb-3">
+                                    <span class="bento-pill-tag {% if current_role == 'dosen' %}accent{% endif %}">
+                                        <i class="bi bi-shield-check"></i> {{ role_label }}
+                                    </span>
+                                </div>
+
+                                <div class="d-grid mb-3">
+                                    <label for="inputFoto" class="btn-bento-outline justify-content-center py-2">
+                                        <i class="bi bi-camera-fill"></i>
+                                        <span>Unggah Foto Profil</span>
+                                    </label>
+                                    <input type="file" name="foto_profil" id="inputFoto" class="d-none" accept=".jpg,.jpeg,.png">
+                                    <small class="text-muted mt-1" style="font-size: 0.72rem;">Format JPG/PNG, maksimal 2 MB</small>
+                                </div>
+                            </form>
+
+                            <div class="profile-meta-list mt-auto">
+                                <div class="profile-meta-item">
+                                    <span class="text-muted"><i class="bi bi-envelope me-1"></i> Email</span>
+                                    <span class="fw-semibold dark-text-white text-truncate" style="max-width: 170px;">{{ user.email or 'Belum diisi' }}</span>
+                                </div>
+                                <div class="profile-meta-item">
+                                    <span class="text-muted"><i class="bi bi-whatsapp me-1"></i> No. HP</span>
+                                    <span class="fw-semibold dark-text-white">{{ user.no_hp or 'Belum diisi' }}</span>
+                                </div>
+                                {% if current_role == 'mahasiswa' %}
+                                <div class="profile-meta-item">
+                                    <span class="text-muted"><i class="bi bi-mortarboard me-1"></i> IPK / SKS</span>
+                                    <span class="fw-semibold dark-text-white">{{ user.ipk or '-' }} &middot; {{ user.sks or '-' }} SKS</span>
+                                </div>
+                                {% elif current_role == 'dosen' %}
+                                <div class="profile-meta-item">
+                                    <span class="text-muted"><i class="bi bi-people me-1"></i> Kuota KP</span>
+                                    <span class="fw-semibold dark-text-white">
+                                        {{ dosen_info.kuota_terpakai if dosen_info else '0' }} / {{ dosen_info.max_kuota if dosen_info else '8' }} Mahasiswa
+                                    </span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KOLOM KANAN: TAB NAVIGASI & FORM -->
+                <div class="col-lg-8">
+                    <div class="bento-widget-card h-100">
+                        <ul class="nav nav-pills bento-tab-pills mb-4" id="profileTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="biodata-tab" data-bs-toggle="pill" data-bs-target="#biodata" type="button" role="tab">
+                                    <i class="bi bi-person-vcard me-1"></i> Biodata &amp; Informasi
+                                </button>
+                            </li>
+                            {% if current_role == 'mahasiswa' %}
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="pembimbing-tab" data-bs-toggle="pill" data-bs-target="#pembimbing" type="button" role="tab">
+                                        <i class="bi bi-journal-bookmark-fill me-1"></i> Pembimbing &amp; Judul
+                                    </button>
+                                </li>
+                            {% elif current_role == 'dosen' %}
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="kuota-tab" data-bs-toggle="pill" data-bs-target="#kuota" type="button" role="tab">
+                                        <i class="bi bi-bar-chart-line-fill me-1"></i> Status Bimbingan
+                                    </button>
+                                </li>
+                            {% endif %}
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="keamanan-tab" data-bs-toggle="pill" data-bs-target="#keamanan" type="button" role="tab">
+                                    <i class="bi bi-shield-lock-fill me-1"></i> Keamanan Akun
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="profileTabContent">
+                            <!-- TAB 1: BIODATA -->
+                            <div class="tab-pane fade show active" id="biodata" role="tabpanel">
+                                <form action="/profil/update-biodata" method="POST">
+                                    <div class="row g-3">
+                                        {% if current_role == 'mahasiswa' %}
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">NPM / Username</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.username }}" disabled>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">Program Studi</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.prodi or 'Informatika' }}" disabled>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label small fw-semibold text-secondary">Nama Lengkap <span class="text-danger">*</span></label>
+                                                <input type="text" name="nama" class="form-control bento-input" value="{{ user.nama }}" required>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-semibold text-secondary">Angkatan</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.angkatan or '-' }}" disabled>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-semibold text-secondary">IPK Terakhir</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.ipk or '-' }}" disabled>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label small fw-semibold text-secondary">SKS Lulus</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.sks or '-' }}" disabled>
+                                            </div>
+                                        {% elif current_role == 'dosen' %}
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">NIDN / NIP</label>
+                                                <input type="text" name="nidn" class="form-control bento-input" value="{{ user.nidn or user.username }}" readonly>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">Program Studi Dosen</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.prodi or 'Informatika' }}" readonly>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label small fw-semibold text-secondary">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
+                                                <input type="text" name="nama" class="form-control bento-input" value="{{ user.nama }}" required>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label small fw-semibold text-secondary">Bidang Keahlian / Bidang Riset</label>
+                                                <input type="text" name="keahlian" class="form-control bento-input" value="{{ user.keahlian or 'Software Engineering & Web Development' }}" placeholder="Contoh: AI, Cyber Security, Web Tech">
+                                            </div>
+                                        {% elif current_role == 'kaprodi' %}
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">NIDN / Username Kaprodi</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.nidn or user.username }}" disabled>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">Program Studi &amp; Jabatan</label>
+                                                <input type="text" class="form-control bento-input" value="Kaprodi {{ user.prodi or 'Informatika' }}" disabled>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label small fw-semibold text-secondary">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
+                                                <input type="text" name="nama" class="form-control bento-input" value="{{ user.nama }}" required>
+                                            </div>
+                                        {% else %}
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">ID Admin / Username</label>
+                                                <input type="text" class="form-control bento-input" value="{{ user.username }}" disabled>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label small fw-semibold text-secondary">Tingkat Hak Akses</label>
+                                                <input type="text" class="form-control bento-input" value="Administrator Sistem" disabled>
+                                            </div>
+                                            <div class="col-md-12">
+                                                <label class="form-label small fw-semibold text-secondary">Nama Pengelola Sistem <span class="text-danger">*</span></label>
+                                                <input type="text" name="nama" class="form-control bento-input" value="{{ user.nama }}" required>
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-secondary">Alamat Email Kontak</label>
+                                            <input type="email" name="email" class="form-control bento-input" value="{{ user.email or '' }}" placeholder="nama@domain.ac.id">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-secondary">Nomor WhatsApp / HP</label>
+                                            <input type="text" name="no_hp" class="form-control bento-input" value="{{ user.no_hp or '' }}" placeholder="08xxxxxxxxxx">
+                                        </div>
+                                        <div class="col-md-12">
+                                            <label class="form-label small fw-semibold text-secondary">Alamat Domisili</label>
+                                            <textarea name="alamat" class="form-control bento-input" rows="3" placeholder="Masukkan alamat domisili saat ini">{{ user.alamat or '' }}</textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end mt-4 pt-2 border-top">
+                                        <button type="submit" class="btn-bento-role">
+                                            <i class="bi bi-check2-circle"></i>
+                                            <span>Simpan Perubahan Biodata</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- TAB 2: PEMBIMBING & JUDUL (KHUSUS MAHASISWA) -->
+                            {% if current_role == 'mahasiswa' %}
+                            <div class="tab-pane fade" id="pembimbing" role="tabpanel">
+                                <div class="d-flex flex-column gap-3">
+                                    <div class="bento-sub-box">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="icon-avatar-md"><i class="bi bi-briefcase-fill"></i></div>
+                                                <div>
+                                                    <h6 class="fw-bold dark-text-white mb-0">Kerja Praktik (KP)</h6>
+                                                    <small class="text-muted">Plot pembimbing &amp; judul laporan KP</small>
+                                                </div>
+                                            </div>
+                                            <span class="bento-pill-tag {% if pengajuan_kp %}emerald{% endif %}">
+                                                {{ 'Terdaftar' if pengajuan_kp else 'Belum Ada' }}
+                                            </span>
+                                        </div>
+                                        <div class="mb-2 mt-3">
+                                            <small class="text-muted d-block">Judul KP:</small>
+                                            <span class="fw-bold dark-text-white">{{ pengajuan_kp.judul if pengajuan_kp else 'Belum mengajukan judul KP' }}</span>
+                                        </div>
+                                        <div class="row g-2 mt-1 pt-2 border-top">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Pembimbing 1:</small>
+                                                <span class="fw-semibold dark-text-white">{{ pengajuan_kp.nama_dosen_p1 if pengajuan_kp else '-' }}</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Pembimbing 2:</small>
+                                                <span class="fw-semibold dark-text-white">{{ pengajuan_kp.nama_dosen_p2 if pengajuan_kp else '-' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bento-sub-box">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="icon-avatar-md"><i class="bi bi-mortarboard-fill"></i></div>
+                                                <div>
+                                                    <h6 class="fw-bold dark-text-white mb-0">Tugas Akhir (TA)</h6>
+                                                    <small class="text-muted">Plot pembimbing skripsi / tugas akhir</small>
+                                                </div>
+                                            </div>
+                                            <span class="bento-pill-tag {% if pengajuan_ta %}emerald{% endif %}">
+                                                {{ 'Terdaftar' if pengajuan_ta else 'Belum Ada' }}
+                                            </span>
+                                        </div>
+                                        <div class="mb-2 mt-3">
+                                            <small class="text-muted d-block">Judul TA:</small>
+                                            <span class="fw-bold dark-text-white">{{ pengajuan_ta.judul if pengajuan_ta else 'Belum mengajukan judul TA' }}</span>
+                                        </div>
+                                        <div class="row g-2 mt-1 pt-2 border-top">
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Pembimbing TA 1:</small>
+                                                <span class="fw-semibold dark-text-white">{{ pengajuan_ta.nama_dosen_p1 if pengajuan_ta else '-' }}</span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <small class="text-muted d-block">Pembimbing TA 2:</small>
+                                                <span class="fw-semibold dark-text-white">{{ pengajuan_ta.nama_dosen_p2 if pengajuan_ta else '-' }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: STATUS BIMBINGAN (KHUSUS DOSEN) -->
+                            {% elif current_role == 'dosen' %}
+                            <div class="tab-pane fade" id="kuota" role="tabpanel">
+                                {% set max_k = (dosen_info.max_kuota if (dosen_info and dosen_info.max_kuota) else 8) | int %}
+                                {% set used_k = (dosen_info.kuota_terpakai if (dosen_info and dosen_info.kuota_terpakai) else 0) | int %}
+                                {% set pct_k = ((used_k / max_k) * 100) | round | int if max_k > 0 else 0 %}
+
+                                <div class="bento-sub-box mb-3">
+                                    <div class="d-flex align-items-center justify-content-between mb-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="icon-avatar-md"><i class="bi bi-pie-chart-fill"></i></div>
+                                            <div>
+                                                <h6 class="fw-bold dark-text-white mb-0">Kapasitas Kuota Bimbingan KP</h6>
+                                                <small class="text-muted">Alokasi kuota bimbingan aktif yang ditetapkan Program Studi</small>
+                                            </div>
+                                        </div>
+                                        <span class="bento-pill-tag accent">{{ pct_k }}% Terisi</span>
+                                    </div>
+
+                                    <div class="progress mb-3" style="height: 10px; border-radius: 999px;">
+                                        <div class="progress-bar" role="progressbar" style="width: {{ pct_k }}%; background-color: var(--role-primary);" aria-valuenow="{{ used_k }}" aria-valuemin="0" aria-valuemax="{{ max_k }}"></div>
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-sm-6">
+                                            <div class="p-3 rounded-3 border">
+                                                <div class="text-muted small">Maksimal Bimbingan KP</div>
+                                                <div class="fs-3 fw-extrabold dark-text-white">{{ max_k }} <span class="fs-6 fw-normal text-muted">Mahasiswa</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="p-3 rounded-3 border">
+                                                <div class="text-muted small">Kuota Terpakai Saat Ini</div>
+                                                <div class="fs-3 fw-extrabold" style="color: #d9541e;">{{ used_k }} <span class="fs-6 fw-normal text-muted">Mahasiswa</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- TAB 3: KEAMANAN AKUN -->
+                            <div class="tab-pane fade" id="keamanan" role="tabpanel">
+                                <form action="/profil/update-password" method="POST" id="formPassword">
+                                    <div class="bento-sub-box mb-3 d-flex align-items-center gap-3">
+                                        <div class="icon-avatar-md"><i class="bi bi-key-fill"></i></div>
+                                        <div class="small">
+                                            <div class="fw-bold dark-text-white">Tips Keamanan Kata Sandi</div>
+                                            <div class="text-muted">Gunakan minimal 6 karakter dengan kombinasi huruf dan angka. Hindari menggunakan NPM/NIDN sebagai kata sandi.</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold text-secondary">Password Saat Ini <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <input type="password" name="password_lama" id="pwdLama" class="form-control bento-input" placeholder="Masukkan password saat ini" required>
+                                            <button class="btn btn-outline-secondary toggle-pwd" type="button" data-target="pwdLama" aria-label="Tampilkan sandi">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-2">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-secondary">Password Baru <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <input type="password" name="password_baru" id="pwdBaru" class="form-control bento-input" minlength="6" placeholder="Minimal 6 karakter" required>
+                                                <button class="btn btn-outline-secondary toggle-pwd" type="button" data-target="pwdBaru" aria-label="Tampilkan sandi">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold text-secondary">Konfirmasi Password Baru <span class="text-danger">*</span></label>
+                                            <div class="input-group">
+                                                <input type="password" name="confirm_password" id="pwdConfirm" class="form-control bento-input" minlength="6" placeholder="Ulangi password baru" required>
+                                                <button class="btn btn-outline-secondary toggle-pwd" type="button" data-target="pwdConfirm" aria-label="Tampilkan sandi">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="pwdMatchHint" class="small mb-3"></div>
+
+                                    <div class="d-flex justify-content-end mt-4 pt-2 border-top">
+                                        <button type="submit" class="btn-bento-role" id="btnSubmitPwd">
+                                            <i class="bi bi-shield-check"></i>
+                                            <span>Perbarui Kata Sandi</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- MAIN CONTENT -->
-    <div class="main-content"><div class="page">
-        
-        <!-- HERO BANNER DINAMIS -->
-        {% if session.role == 'admin' %}
-            <div class="hero-banner-sub-admin">
-                <canvas id="matrixCanvas" class="matrix-bg"></canvas>
-                <div class="hero-content position-relative z-1">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge-admin-hero"><i class="bi bi-person-badge me-1"></i> Pengaturan Akun</span>
-                    </div>
-                    <h1 class="hero-sub-title">Profil Saya</h1>
-                    <p class="hero-sub-subtitle">Kelola informasi biodata, identitas peranan, dan keamanan sandi akun Anda.</p>
-                </div>
-            </div>
-        {% elif session.role == 'dosen' %}
-            <div class="hero-banner-sub-dosen">
-                <canvas id="matrixCanvas" class="matrix-bg"></canvas>
-                <div class="position-relative z-1">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge-dosen-hero bg-warning bg-opacity-25"><i class="bi bi-person-gear me-1"></i> Pengaturan Akun</span>
-                    </div>
-                    <h1 class="hero-sub-title">Profil Saya</h1>
-                    <p class="hero-sub-subtitle">Kelola informasi biodata, identitas peranan, dan keamanan sandi akun Anda.</p>
-                </div>
-            </div>
-        {% else %}
-            <div class="hero-banner-sub position-relative overflow-hidden mb-4">
-                <canvas id="matrixCanvas" class="matrix-bg"></canvas>
-                <div class="hero-content position-relative z-1">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge-hero"><i class="bi bi-person-badge me-1"></i> Pengaturan Akun</span>
-                    </div>
-                    <h1 class="hero-sub-title">Profil Saya</h1>
-                    <p class="hero-sub-subtitle">Kelola informasi biodata, identitas peranan, dan keamanan sandi akun Anda.</p>
-                </div>
-            </div>
-        {% endif %}
-
-        {% include '_flash.html' %}
-
-        <div class="row g-4">
-            <!-- TAB NAVIGASI & FORM -->
-            <div class="col-lg-8 order-2 order-lg-1">
-                <div class="card-modern-v2 p-4 h-100">
-                    <ul class="nav nav-pills custom-tab-pills role-tab-{{ session.role }} mb-4 border-bottom pb-3" id="profileTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="biodata-tab" data-bs-toggle="pill" data-bs-target="#biodata" type="button" role="tab">
-                                <i class="bi bi-person-vcard me-1"></i> Biodata & Informasi
-                            </button>
-                        </li>
-                        {% if session.role == 'mahasiswa' %}
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="pembimbing-tab" data-bs-toggle="pill" data-bs-target="#pembimbing" type="button" role="tab">
-                                    <i class="bi bi-journal-bookmark-fill me-1"></i> Pembimbing & Judul
-                                </button>
-                            </li>
-                        {% elif session.role == 'dosen' %}
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="kuota-tab" data-bs-toggle="pill" data-bs-target="#kuota" type="button" role="tab">
-                                    <i class="bi bi-bar-chart-line-fill me-1"></i> Status Bimbingan
-                                </button>
-                            </li>
-                        {% endif %}
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="keamanan-tab" data-bs-toggle="pill" data-bs-target="#keamanan" type="button" role="tab">
-                                <i class="bi bi-shield-lock-fill me-1"></i> Keamanan Akun
-                            </button>
-                        </li>
-                    </ul>
-
-                    <div class="tab-content" id="profileTabContent">
-                        <!-- TAB 1: BIODATA -->
-                        <div class="tab-pane fade show active" id="biodata" role="tabpanel">
-                            <form action="/profil/update-biodata" method="POST">
-                                <div class="row g-3">
-                                    {% if session.role == 'mahasiswa' %}
-                                        <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">NPM / Username</label><input type="text" class="form-control bg-light py-2" value="{{ user.username }}" disabled></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Program Studi</label><input type="text" class="form-control bg-light py-2" value="{{ user.prodi or 'Informatika' }}" disabled></div>
-                                        <div class="col-md-12"><label class="form-label small fw-semibold text-secondary">Nama Lengkap</label><input type="text" name="nama" class="form-control py-2" value="{{ user.nama }}" required></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold text-secondary">Angkatan</label><input type="text" class="form-control bg-light py-2" value="{{ user.angkatan or '-' }}" disabled></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold text-secondary">IPK Terakhir</label><input type="text" class="form-control bg-light py-2" value="{{ user.ipk or '-' }}" disabled></div>
-                                        <div class="col-md-4"><label class="form-label small fw-semibold text-secondary">SKS Lulus</label><input type="text" class="form-control bg-light py-2" value="{{ user.sks or '-' }}" disabled></div>
-                                    {% elif session.role == 'dosen' %}
-                                        <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">NIDN / NIP</label><input type="text" class="form-control bg-light py-2" name="nidn" value="{{ user.nidn or user.username }}" readonly></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Program Studi Dosen</label><input type="text" class="form-control bg-light py-2" value="{{ user.prodi or 'Informatika' }}" readonly></div>
-                                        <div class="col-md-12"><label class="form-label small fw-semibold text-secondary">Nama Lengkap & Gelar</label><input type="text" name="nama" class="form-control py-2" value="{{ user.nama }}" required></div>
-                                        <div class="col-md-12"><label class="form-label small fw-semibold text-secondary">Bidang Keahlian / Bidang Riset</label><input type="text" name="keahlian" class="form-control py-2" value="{{ user.keahlian or 'Software Engineering & Web Development' }}" placeholder="Contoh: AI, Cyber Security, Web Tech"></div>
-                                    {% else %}
-                                        <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">ID Admin / Username</label><input type="text" class="form-control bg-light py-2" value="{{ user.username }}" disabled></div>
-                                        <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Tingkat Hak Akses</label><input type="text" class="form-control bg-light text-capitalize fw-bold text-{{ role_color }} py-2" value="Administrator Sistem" disabled></div>
-                                        <div class="col-md-12"><label class="form-label small fw-semibold text-secondary">Nama Pengelola Sistem</label><input type="text" name="nama" class="form-control py-2" value="{{ user.nama }}" required></div>
-                                    {% endif %}
-                                    <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Alamat Email Kontak</label><input type="email" name="email" class="form-control py-2" value="{{ user.email or '' }}" placeholder="nama@domain.ac.id"></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Nomor WhatsApp / HP</label><input type="text" name="no_hp" class="form-control py-2" value="{{ user.no_hp or '' }}" placeholder="08xxxxxxxxxx"></div>
-                                    <div class="col-md-12"><label class="form-label small fw-semibold text-secondary">Alamat Domisili</label><textarea name="alamat" class="form-control" rows="3" placeholder="Masukkan alamat domisili saat ini">{{ user.alamat or '' }}</textarea></div>
-                                </div>
-                                
-                                <div class="text-end">
-                                    {% if session.role == 'dosen' %}
-                                        <button type="submit" class="btn btn-primary mt-4 px-4 py-2.5 fw-bold rounded-3 shadow-sm"><i class="bi bi-save me-1"></i> Simpan Biodata</button>
-                                    {% elif session.role == 'admin' %}
-                                        <button type="submit" class="btn btn-indigo mt-4 px-4 py-2.5 fw-bold rounded-3 shadow-sm"><i class="bi bi-save me-1"></i> Simpan Biodata</button>
-                                    {% else %}
-                                        <button type="submit" class="btn btn-primary mt-4 px-4 py-2.5 fw-bold rounded-3 shadow-sm"><i class="bi bi-save me-1"></i> Simpan Biodata</button>
-                                    {% endif %}
-                                </div>
-                            </form>
-                        </div>
-
-                        <!-- TAB 2: PEMBIMBING & JUDUL (MAHASISWA) -->
-                        {% if session.role == 'mahasiswa' %}
-                        <div class="tab-pane fade" id="pembimbing" role="tabpanel">
-                            <div class="card bg-light border-0 p-3.5 mb-3 rounded-3">
-                                <h6 class="fw-bold text-primary mb-2"><i class="bi bi-journal-text me-2"></i> Kerja Praktek (KP)</h6>
-                                <div class="mb-2"><small class="text-muted d-block">Judul KP:</small><strong class="text-dark">{{ pengajuan_kp.judul if pengajuan_kp else 'Belum mengajukan judul KP' }}</strong></div>
-                                <div class="row g-2 mt-1">
-                                    <div class="col-md-6"><small class="text-muted d-block">Pembimbing 1:</small><span class="fw-medium text-dark">{{ pengajuan_kp.nama_dosen_p1 if pengajuan_kp else '-' }}</span></div>
-                                    <div class="col-md-6"><small class="text-muted d-block">Pembimbing 2:</small><span class="fw-medium text-dark">{{ pengajuan_kp.nama_dosen_p2 if pengajuan_kp else '-' }}</span></div>
-                                </div>
-                            </div>
-                            <div class="card bg-light border-0 p-3.5 rounded-3">
-                                <h6 class="fw-bold text-success mb-2"><i class="bi bi-journal-richtext me-2"></i> Tugas Akhir (TA)</h6>
-                                <div class="mb-2"><small class="text-muted d-block">Judul TA:</small><strong class="text-dark">{{ pengajuan_ta.judul if pengajuan_ta else 'Belum mengajukan judul TA' }}</strong></div>
-                                <div class="row g-2 mt-1">
-                                    <div class="col-md-6"><small class="text-muted d-block">Pembimbing TA 1:</small><span class="fw-medium text-dark">{{ pengajuan_ta.nama_dosen_p1 if pengajuan_ta else '-' }}</span></div>
-                                    <div class="col-md-6"><small class="text-muted d-block">Pembimbing TA 2:</small><span class="fw-medium text-dark">{{ pengajuan_ta.nama_dosen_p2 if pengajuan_ta else '-' }}</span></div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- TAB 2: STATUS BIMBINGAN (DOSEN) -->
-                        {% elif session.role == 'dosen' %}
-                        <div class="tab-pane fade" id="kuota" role="tabpanel">
-                            <div class="card bg-light border-0 p-4 rounded-3 text-center">
-                                <i class="bi bi-pie-chart-fill fs-1 text-primary opacity-50 mb-3 d-block"></i>
-                                <h6 class="fw-bold text-dark mb-3">Statistik Bimbingan (Dalam Pengembangan)</h6>
-                                <p class="small text-muted mb-4">Data jumlah mahasiswa bimbingan KP & TA aktif akan divisualisasikan di sini.</p>
-                                
-                                <div class="row g-3 justify-content-center">
-                                    <div class="col-md-5">
-                                        <div class="p-3 bg-white rounded-3 border text-center">
-                                            <div class="text-muted small">Maksimal Bimbingan KP</div>
-                                            <div class="fs-3 fw-bold text-primary">{{ dosen_info.max_kuota if dosen_info else '8' }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-5">
-                                        <div class="p-3 bg-white rounded-3 border text-center border-dark-orange">
-                                            <div class="text-muted small">Kuota Terpakai</div>
-                                            <div class="fs-3 fw-bold text-dark-orange">{{ dosen_info.kuota_terpakai if dosen_info else '0' }}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        {% endif %}
-
-                        <!-- TAB 3: KEAMANAN AKUN -->
-                        <div class="tab-pane fade" id="keamanan" role="tabpanel">
-                            <form action="/profil/update-password" method="POST">
-                                <div class="mb-3">
-                                    <label class="form-label small fw-semibold text-secondary">Password Saat Ini</label>
-                                    <input type="password" name="password_lama" class="form-control py-2" placeholder="Masukkan password saat ini" required>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Password Baru</label><input type="password" name="password_baru" class="form-control py-2" placeholder="Minimal 6 karakter" required></div>
-                                    <div class="col-md-6"><label class="form-label small fw-semibold text-secondary">Confirm Password Baru</label><input type="password" name="confirm_password" class="form-control py-2" placeholder="Ulangi password baru" required></div>
-                                </div>
-                                <div class="text-end mt-4">
-                                    <button type="submit" class="btn btn-warning text-dark fw-bold px-4 py-2.5 rounded-3 shadow-sm"><i class="bi bi-shield-check me-1"></i> Perbarui Sandi</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- KARTU AVATAR KANAN -->
-            <div class="col-lg-4 order-1 order-lg-2">
-                <div class="card-modern-v2 p-4 text-center h-100">
-                    <form action="/profil/upload-foto" method="POST" enctype="multipart/form-data" id="formFoto">
-                        <div class="mb-3 d-flex justify-content-center position-relative">
-                            {% if user and user.foto_profil %}
-                                <img src="/uploads/profil/{{ user.foto_profil }}" alt="Avatar" class="rounded-circle shadow border border-4 border-white" style="width: 120px; height: 120px; object-fit: cover;">
-                            {% else %}
-                                <div class="bg-{% if session.role == 'dosen' %}primary{% else %}{{ role_color }}{% endif %} text-white rounded-circle d-flex align-items-center justify-content-center shadow mx-auto fw-bold" style="width: 120px; height: 120px; font-size: 3rem;">
-                                    {{ (user.nama if (user and user.nama) else session.nama)[0] | upper }}
-                                </div>
-                            {% endif %}
-                            
-                        </div>
-
-                        <h5 class="fw-bold text-dark mb-1">{{ user.nama if user else session.nama }}</h5>
-                        <p class="text-muted small mb-3">{{ user.nidn or user.username if user else session.username }} &bull; {{ user.prodi or 'Informatika' }}</p>
-                        
-                        <div class="mb-4">
-                            {% if session.role == 'dosen' %}
-                                <span class="badge bg-warning bg-opacity-10 text-dark-orange border border-warning border-opacity-25 px-3 py-1 rounded-pill text-capitalize fw-bold">Dosen</span>
-                            {% else %}
-                                <span class="badge bg-{{ role_color }} bg-opacity-10 text-{{ role_color }} border border-{{ role_color }} border-opacity-25 px-3 py-1 rounded-pill text-capitalize fw-bold">
-                                    {{ session.role if session.role != 'admin' else 'Administrator Sistem' }}
-                                </span>
-                            {% endif %}
-                        </div>
-
-                        <hr class="text-muted opacity-15 mb-4">
-
-                        <div class="d-grid">
-                            {% if session.role == 'dosen' %}
-                                <label for="inputFoto" class="btn btn-outline-primary btn-sm rounded-pill py-2 fw-semibold cursor-pointer">
-                                    <i class="bi bi-camera-fill me-1"></i> Unggah Foto Baru
-                                </label>
-                            {% elif session.role == 'admin' %}
-                                <label for="inputFoto" class="btn btn-outline-indigo btn-sm rounded-pill py-2 fw-semibold cursor-pointer">
-                                    <i class="bi bi-camera-fill me-1"></i> Unggah Foto Baru
-                                </label>
-                            {% else %}
-                                <label for="inputFoto" class="btn btn-outline-primary btn-sm rounded-pill py-2 fw-semibold cursor-pointer">
-                                    <i class="bi bi-camera-fill me-1"></i> Unggah Foto Baru
-                                </label>
-                            {% endif %}
-                            <input type="file" name="foto_profil" id="inputFoto" class="d-none" accept=".jpg, .jpeg, .png" onchange="document.getElementById('formFoto').submit();">
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div></div>
-
-    <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const canvasList = [document.getElementById('matrixCanvas'), document.getElementById('sidebarMatrixCanvas')];
-        
-        canvasList.forEach(canvas => {
-            if (canvas) {
-                const ctx = canvas.getContext('2d');
-                function resize() {
-                    canvas.width = canvas.parentElement.offsetWidth;
-                    canvas.height = canvas.parentElement.offsetHeight;
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentRole = "{{ current_role }}";
+
+            // 1. Toggle Sidebar Collapse (menyesuaikan key storage masing-masing role)
+            const collapseBtns = [
+                document.getElementById('adminSidebarCollapseBtn'),
+                document.getElementById('dosenSidebarCollapseBtn'),
+                document.getElementById('fallbackSidebarCollapseBtn')
+            ].filter(Boolean);
+
+            collapseBtns.forEach(btn => {
+                btn.addEventListener('click', function () {
+                    document.documentElement.classList.toggle('sidebar-is-collapsed');
+                    const isCollapsed = document.documentElement.classList.contains('sidebar-is-collapsed') ? 'true' : 'false';
+                    if (currentRole === 'admin') localStorage.setItem('adminSidebarCollapsed', isCollapsed);
+                    else if (currentRole === 'dosen') localStorage.setItem('dosenSidebarCollapsed', isCollapsed);
+                    else localStorage.setItem('mhsSidebarCollapsed', isCollapsed);
+                });
+            });
+
+            // 2. Dark Mode Toggle
+            const themeBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            function applyTheme(mode) {
+                document.documentElement.setAttribute('data-bs-theme', mode);
+                document.body.setAttribute('data-bs-theme', mode);
+                if (themeIcon) {
+                    themeIcon.className = mode === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-fill';
                 }
-                resize();
-                window.addEventListener('resize', resize);
+            }
+            applyTheme(document.documentElement.getAttribute('data-bs-theme') || 'light');
 
-                const characters = '011001010{}<>/=+$#@;*DSN';
-                const fontSize = 13;
-                let columns = Math.floor(canvas.width / fontSize);
-                let drops = Array(columns).fill(1);
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    localStorage.setItem('theme', next);
+                    applyTheme(next);
+                });
+            }
 
-                setInterval(() => {
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.15)'; 
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    
-                    let matrixColor = '#60a5fa';
-                    if (document.querySelector('.hero-banner-sub-admin')) {
-                        matrixColor = '#818cf8';
-                    } else if (document.querySelector('.hero-banner-sub-dosen')) {
-                        matrixColor = '#38bdf8';
+            // 3. Validasi & Auto-Submit Upload Foto Profil
+            const inputFoto = document.getElementById('inputFoto');
+            const formFoto = document.getElementById('formFoto');
+            if (inputFoto && formFoto) {
+                inputFoto.addEventListener('change', function () {
+                    const file = this.files[0];
+                    if (!file) return;
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('Ukuran foto maksimal 2 MB.');
+                        this.value = '';
+                        return;
                     }
+                    formFoto.submit();
+                });
+            }
 
-                    ctx.fillStyle = matrixColor; 
-                    ctx.font = `${fontSize}px monospace`;
+            // 4. Show/Hide Password & Cek Kecocokan Konfirmasi Sandi
+            document.querySelectorAll('.toggle-pwd').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const target = document.getElementById(this.dataset.target);
+                    const icon = this.querySelector('i');
+                    if (!target) return;
+                    const isPwd = target.type === 'password';
+                    target.type = isPwd ? 'text' : 'password';
+                    if (icon) icon.className = isPwd ? 'bi bi-eye-slash' : 'bi bi-eye';
+                });
+            });
 
-                    for (let i = 0; i < drops.length; i++) {
-                        const text = characters.charAt(Math.floor(Math.random() * characters.length));
-                        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) { drops[i] = 0; }
-                        drops[i]++;
+            const pwdBaru = document.getElementById('pwdBaru');
+            const pwdConfirm = document.getElementById('pwdConfirm');
+            const pwdHint = document.getElementById('pwdMatchHint');
+            const btnSubmitPwd = document.getElementById('btnSubmitPwd');
+
+            function validatePasswordMatch() {
+                if (!pwdBaru || !pwdConfirm || !pwdHint) return;
+                if (!pwdConfirm.value) {
+                    pwdHint.textContent = '';
+                    if (btnSubmitPwd) btnSubmitPwd.disabled = false;
+                    return;
+                }
+                if (pwdBaru.value === pwdConfirm.value) {
+                    pwdHint.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Konfirmasi password cocok.</span>';
+                    if (btnSubmitPwd) btnSubmitPwd.disabled = false;
+                } else {
+                    pwdHint.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-circle-fill me-1"></i>Konfirmasi password tidak sama.</span>';
+                    if (btnSubmitPwd) btnSubmitPwd.disabled = true;
+                }
+            }
+            if (pwdBaru && pwdConfirm) {
+                pwdBaru.addEventListener('input', validatePasswordMatch);
+                pwdConfirm.addEventListener('input', validatePasswordMatch);
+            }
+
+            // 5. Quick Command Search (Ctrl + K)
+            const menus = [
+                { label: 'Ubah Biodata & Kontak', action: () => document.getElementById('biodata-tab')?.click(), tag: 'Tab' },
+                { label: 'Ganti Password / Keamanan Akun', action: () => document.getElementById('keamanan-tab')?.click(), tag: 'Tab' },
+                { label: 'Kembali ke Dashboard Utama', url: '/dashboard/' + currentRole, tag: 'Navigasi' }
+            ];
+            if (currentRole === 'mahasiswa') {
+                menus.splice(1, 0, { label: 'Lihat Pembimbing & Judul KP/TA', action: () => document.getElementById('pembimbing-tab')?.click(), tag: 'Tab' });
+            } else if (currentRole === 'dosen') {
+                menus.splice(1, 0, { label: 'Lihat Status & Kuota Bimbingan', action: () => document.getElementById('kuota-tab')?.click(), tag: 'Tab' });
+            }
+
+            const searchInput = document.getElementById('profilQuickSearch');
+            const searchResults = document.getElementById('profilSearchResults');
+
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    if (searchInput) searchInput.focus();
+                }
+            });
+
+            if (searchInput && searchResults) {
+                searchInput.addEventListener('input', function () {
+                    const q = this.value.toLowerCase().trim();
+                    if (!q) {
+                        searchResults.classList.remove('show');
+                        return;
                     }
-                }, 50);
+                    const matches = menus.filter(m => m.label.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
+                    searchResults.innerHTML = matches.length
+                        ? matches.map((m, idx) => `<a href="${m.url || '#'}" data-idx="${idx}" class="search-result-item"><span>${m.label}</span><span class="bento-pill-tag">${m.tag}</span></a>`).join('')
+                        : `<div class="p-2 text-muted small text-center">Menu tidak ditemukan</div>`;
+                    searchResults.classList.add('show');
+
+                    searchResults.querySelectorAll('a[data-idx]').forEach(el => {
+                        el.addEventListener('click', function (ev) {
+                            const item = matches[parseInt(this.dataset.idx, 10)];
+                            if (item && item.action) {
+                                ev.preventDefault();
+                                item.action();
+                                searchResults.classList.remove('show');
+                            }
+                        });
+                    });
+                });
+
+                document.addEventListener('click', function (e) {
+                    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                        searchResults.classList.remove('show');
+                    }
+                });
             }
         });
-    });
     </script>
 </body>
 </html>

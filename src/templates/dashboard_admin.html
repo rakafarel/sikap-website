@@ -1,571 +1,1536 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-bs-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi Sidang - SIKAP Admin</title>
+    <title>Control Center Admin - SIKAP</title>
+
+    <!-- Cegah FOUC Tema & Status Collapse Sidebar sebelum render -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            if (localStorage.getItem('mhsSidebarCollapsed') === 'true' || localStorage.getItem('adminSidebarCollapsed') === 'true') {
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            }
+        })();
+    </script>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <style>
-        /* ==========================================
-           TEMA KHUSUS SIDEBAR ADMIN (DARK SLATE & INDIGO)
-           ========================================== */
-        body #sidebar.sidebar-admin {
-            background: linear-gradient(180deg, #0f172a 0%, #020617 100%) !important;
-            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+        /* ==========================================================================
+           PALET WARNA ADMIN: #4F46E5 (INDIGO UTAMA) + #0F172A (SLATE) + #10B981
+           ========================================================================== */
+        :root {
+            --adm-indigo: #4f46e5;
+            --adm-indigo-hover: #4338ca;
+            --adm-indigo-light: #818cf8;
+            --adm-slate: #0f172a;
+            --adm-slate-deep: #020617;
+            --adm-emerald: #10b981;
+            --adm-amber: #f59e0b;
+            --adm-rose: #e11d48;
+            --adm-white: #ffffff;
+            --bento-bg: #e7edf5;
+            --bento-border: #cbd5e1;
+            --outer-gap: 12px;
         }
 
-        body #sidebar.sidebar-admin .fw-bold.fs-5 {
-            color: #818cf8 !important;
-            font-family: Sora, sans-serif;
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
-        body #sidebar.sidebar-admin .fw-bold .text-primary {
-            color: #ffffff !important;
+        body, .main-content, .page {
+            background-color: var(--bento-bg) !important;
+            background-image: none !important;
         }
 
-        body #sidebar.sidebar-admin .bg-primary {
-            background-color: #4f46e5 !important;
-            color: #ffffff !important;
-            border-radius: 12px !important;
-        }
-
-        body #sidebar.sidebar-admin .nav-link-custom {
-            color: rgba(255, 255, 255, 0.85) !important;
-        }
-
-        body #sidebar.sidebar-admin .nav-link-custom:hover {
-            background: rgba(255, 255, 255, 0.1) !important;
-            color: #ffffff !important;
-            transform: translateX(3px);
-        }
-
-        body #sidebar.sidebar-admin .nav-link-custom.active {
-            background: #ffffff !important;
-            color: #3730a3 !important;
-            font-weight: 700 !important;
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35) !important;
-            transform: translateX(5px);
-        }
-
-        body #sidebar.sidebar-admin .nav-link-custom.active i {
-            color: #3730a3 !important;
-        }
-
-        /* Sidebar Dropdown Styling */
-        .sidebar-menu .collapse .nav-link-custom {
-            color: rgba(255, 255, 255, 0.75) !important;
-            font-size: 0.88rem;
-        }
-        .sidebar-menu .collapse .nav-link-custom:hover {
-            color: #ffffff !important;
-            background: rgba(255, 255, 255, 0.08) !important;
-        }
-        [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
-            transform: rotate(180deg);
-        }
-        .transition-icon {
-            transition: transform 0.3s ease;
-        }
-
-        /* Hero Banner Sub-Page Indigo Admin */
-        .hero-banner-sub-admin {
-            background: #0f172a !important;
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        /* ==========================================================================
+           1. TOPBAR ADMIN + STATUS PERIODE AKTIF
+           ========================================================================== */
+        .adm-topbar {
+            position: relative;
+            z-index: 1020;
+            margin: var(--outer-gap) var(--outer-gap) 0 0;
+            background: var(--adm-white);
+            border: 1px solid var(--bento-border);
             border-radius: 18px;
-            padding: 1.5rem 2rem;
-            color: #ffffff !important;
-            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3) !important;
-            position: relative;
-            overflow: hidden;
-            margin-bottom: 1.5rem;
-        }
-
-        .matrix-bg {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-            opacity: 0.35;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-        }
-
-        .badge-admin-hero {
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(4px);
-            color: #a5b4fc;
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .hero-sub-title {
-            font-family: 'Sora', sans-serif;
-            font-size: 1.45rem;
-            font-weight: 700;
-            color: #ffffff !important;
-            margin: 0.35rem 0 0.2rem 0;
-        }
-
-        .hero-sub-subtitle {
-            color: rgba(255, 255, 255, 0.8) !important;
-            font-size: 0.88rem;
-            margin: 0;
-        }
-
-        .card-modern {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
-        }
-
-        .icon-box {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
+            padding: 0.72rem 1.35rem;
             display: flex;
             align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.09);
         }
 
-        .admin-pipeline-grid {
-            display: grid;
-            grid-template-columns: 2.2fr 1fr;
-            gap: 1.25rem;
-            margin-bottom: 1.5rem;
+        .topbar-search-box {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
         }
 
-        .pipeline-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            padding: 1.25rem;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
-        }
-
-        .pipeline-steps {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.75rem;
-        }
-
-        .pipeline-step {
+        .topbar-search-input {
+            width: 100%;
             background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 1rem 0.75rem;
+            border: 1px solid var(--bento-border);
+            border-radius: 999px;
+            padding: 0.48rem 3.2rem 0.48rem 2.35rem;
+            font-size: 0.84rem;
+            color: var(--adm-slate);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .topbar-search-input:focus {
+            background: var(--adm-white);
+            border-color: var(--adm-indigo);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .topbar-search-icon {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        .topbar-kbd {
+            position: absolute;
+            right: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--adm-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        .topbar-search-results {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--adm-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+            padding: 0.45rem;
+            display: none;
+            z-index: 1050;
+        }
+
+        .topbar-search-results.show {
+            display: block;
+        }
+
+        .search-result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--adm-slate);
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .search-result-item:hover {
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--adm-indigo);
+        }
+
+        .semester-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(79, 70, 229, 0.1);
+            border: 1px solid rgba(79, 70, 229, 0.25);
+            color: var(--adm-indigo);
+            border-radius: 999px;
+            padding: 0.34rem 0.85rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
             transition: all 0.2s ease;
         }
 
-        .pipeline-step.active-step {
-            background: #fefce8;
-            border-color: #fde047;
+        .semester-pill-badge:hover {
+            background: var(--adm-indigo);
+            color: #ffffff;
         }
 
-        .pipeline-step.success-step {
-            background: #eef2ff;
-            border-color: #c7d2fe;
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
         }
 
-        .step-icon {
-            width: 30px;
-            height: 30px;
+        .topbar-icon-btn {
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            color: var(--adm-slate);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .topbar-icon-btn:hover {
+            border-color: var(--adm-indigo);
+            color: var(--adm-indigo);
+        }
+
+        .topbar-dot-badge {
+            position: absolute;
+            top: 6px;
+            right: 7px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--adm-rose);
+            border: 1.5px solid var(--adm-white);
+        }
+
+        .topbar-profile-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+            border-radius: 999px;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            text-decoration: none;
+        }
+
+        .topbar-avatar-initial {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--adm-slate), var(--adm-indigo));
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.82rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-size: 0.82rem;
-            margin-bottom: 0.65rem;
         }
 
-        .step-icon-indigo { background: #4f46e5; color: #ffffff; }
-        .step-icon-active { background: #eab308; color: #ffffff; }
-        .step-icon-neutral { background: #cbd5e1; color: #475569; }
-
-        .step-title {
+        .topbar-user-name {
+            font-size: 0.82rem;
             font-weight: 700;
-            font-size: 0.85rem;
-            color: #0f172a;
+            color: var(--adm-slate);
+            line-height: 1.15;
+            max-width: 145px;
+        }
+
+        .topbar-user-sub {
+            font-size: 0.68rem;
+            color: #64748b;
+            line-height: 1.1;
+        }
+
+        .adm-content-inner {
+            padding: 1.25rem var(--outer-gap) 2.25rem 0;
+        }
+
+        /* ==========================================================================
+           2. KOMPONEN BENTO ADMIN
+           ========================================================================== */
+        .bento-header-title {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+            color: var(--adm-slate);
+            line-height: 1.15;
+        }
+
+        .bento-header-sub {
+            color: #64748b;
+            font-size: 0.92rem;
+        }
+
+        .btn-bento-indigo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--adm-indigo) !important;
+            color: #ffffff !important;
+            border: 1px solid var(--adm-indigo) !important;
+            border-radius: 999px;
+            padding: 0.52rem 1.15rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25) !important;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bento-indigo:hover {
+            background: var(--adm-indigo-hover) !important;
+            border-color: var(--adm-indigo-hover) !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-bento-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--adm-white);
+            color: var(--adm-slate) !important;
+            border: 1px solid var(--bento-border);
+            border-radius: 999px;
+            padding: 0.52rem 1.05rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-bento-outline:hover {
+            border-color: var(--adm-indigo);
+            color: var(--adm-indigo) !important;
+        }
+
+        .bento-widget-card {
+            background-color: var(--adm-white);
+            border: 1px solid var(--bento-border);
+            border-radius: 22px;
+            padding: 1.4rem;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, 0.04),
+                0 8px 20px -6px rgba(15, 23, 42, 0.07);
+        }
+
+        .bento-hero-card {
+            background: linear-gradient(135deg, var(--adm-slate) 0%, #1e1b4b 58%, var(--adm-indigo) 100%) !important;
+            border: 1px solid rgba(129, 140, 248, 0.35) !important;
+            border-radius: 22px;
+            padding: 1.5rem;
+            color: #ffffff !important;
+            box-shadow: 0 14px 30px -8px rgba(79, 70, 229, 0.32);
+        }
+
+        .bento-hero-card h1,
+        .bento-hero-card h2,
+        .bento-hero-card h3 {
+            color: #ffffff !important;
+        }
+
+        .bento-hero-card p {
+            color: rgba(255, 255, 255, 0.78) !important;
+        }
+
+        .bento-widget-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--adm-slate);
             margin-bottom: 0.15rem;
         }
 
-        .step-desc {
-            font-size: 0.73rem;
+        .bento-widget-sub {
+            font-size: 0.81rem;
             color: #64748b;
-            line-height: 1.3;
         }
 
-        .stat-action-card {
-            background: #ffffff;
-            border-radius: 16px;
-            border: 1px solid #e2e8f0;
-            padding: 1.25rem;
+        .icon-avatar-lg {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
+            font-size: 1.2rem;
+            flex-shrink: 0;
         }
 
-        .stat-box-inner {
+        .icon-avatar-lg.indigo { background: rgba(79, 70, 229, 0.12); color: var(--adm-indigo); }
+        .icon-avatar-lg.amber { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+        .icon-avatar-lg.emerald { background: rgba(16, 185, 129, 0.12); color: #059669; }
+        .icon-avatar-lg.rose { background: rgba(225, 29, 72, 0.12); color: var(--adm-rose); }
+
+        .bento-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.22rem 0.62rem;
+            border-radius: 999px;
+            font-size: 0.73rem;
+            font-weight: 700;
+            border: 1px solid rgba(79, 70, 229, 0.28);
+            background: rgba(79, 70, 229, 0.1);
+            color: var(--adm-indigo);
+        }
+
+        .bento-pill-tag.amber {
+            border-color: rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.12);
+            color: #b45309;
+        }
+
+        .bento-pill-tag.emerald {
+            border-color: rgba(16, 185, 129, 0.35);
+            background: rgba(16, 185, 129, 0.12);
+            color: #047857;
+        }
+
+        .bento-pill-tag.rose {
+            border-color: rgba(225, 29, 72, 0.32);
+            background: rgba(225, 29, 72, 0.1);
+            color: var(--adm-rose);
+        }
+
+        .bento-pill-tag.light {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border-color: rgba(255, 255, 255, 0.32) !important;
+            color: #ffffff !important;
+        }
+
+        /* Switch Gate Card */
+        .gate-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.7rem 0.85rem;
+            border-radius: 14px;
             background: #f8fafc;
-            border-radius: 12px;
-            padding: 1rem;
-            text-align: center;
-            border: 1px dashed #cbd5e1;
+            border: 1px solid rgba(203, 213, 225, 0.75);
         }
 
-        .btn-indigo {
-            background-color: #4f46e5 !important;
+        .gate-toggle-row .form-check-input {
+            width: 2.4rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+
+        .gate-toggle-row .form-check-input:checked {
+            background-color: var(--adm-indigo);
+            border-color: var(--adm-indigo);
+        }
+
+        /* Pipeline Stepper */
+        .pipeline-step-box {
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            border-radius: 16px;
+            padding: 0.9rem 0.85rem;
+            height: 100%;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .pipeline-step-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--adm-indigo);
+        }
+
+        /* Table Bento */
+        .table-bento thead th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--bento-border);
+            padding: 0.82rem 0.95rem;
+        }
+
+        .table-bento tbody td {
+            padding: 0.9rem 0.95rem;
+            border-bottom: 1px solid rgba(203, 213, 225, 0.6);
+        }
+
+        .table-bento tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-bento tbody tr:hover {
+            background-color: rgba(79, 70, 229, 0.04);
+        }
+
+        /* System Tool Tile */
+        .sys-tool-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 0.72rem 0.9rem;
+            border-radius: 14px;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
+            color: var(--adm-slate);
+            text-decoration: none;
+            text-align: left;
+            font-size: 0.83rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .sys-tool-btn:hover {
+            border-color: var(--adm-indigo);
+            background: rgba(79, 70, 229, 0.06);
+            color: var(--adm-indigo);
+        }
+
+        /* ==========================================================================
+           3. MOBILE RESPONSIVE
+           ========================================================================== */
+        @media (max-width: 767.98px) {
+            .adm-topbar {
+                margin: 0.6rem 0.85rem 0;
+                padding: 0.65rem 0.85rem;
+            }
+            .adm-content-inner {
+                padding: 0.9rem 0.85rem 2rem;
+            }
+            .topbar-kbd, .topbar-user-info, .semester-pill-badge {
+                display: none !important;
+            }
+        }
+
+        /* ==========================================================================
+           4. DARK MODE (LENGKAP & TERKENDALI)
+           ========================================================================== */
+        [data-bs-theme="dark"] body,
+        [data-bs-theme="dark"] .main-content,
+        [data-bs-theme="dark"] .page {
+            background-color: #030712 !important;
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .adm-topbar,
+        [data-bs-theme="dark"] .bento-widget-card,
+        [data-bs-theme="dark"] .modal-content,
+        [data-bs-theme="dark"] .modal-body,
+        [data-bs-theme="dark"] .modal-footer {
+            background-color: var(--adm-slate) !important;
+            border-color: rgba(129, 140, 248, 0.22) !important;
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-search-input,
+        [data-bs-theme="dark"] .topbar-icon-btn,
+        [data-bs-theme="dark"] .topbar-profile-pill,
+        [data-bs-theme="dark"] .topbar-search-results,
+        [data-bs-theme="dark"] .gate-toggle-row,
+        [data-bs-theme="dark"] .pipeline-step-box,
+        [data-bs-theme="dark"] .sys-tool-btn,
+        [data-bs-theme="dark"] .btn-bento-outline,
+        [data-bs-theme="dark"] .form-control,
+        [data-bs-theme="dark"] .form-select,
+        [data-bs-theme="dark"] textarea {
+            background-color: #020617 !important;
+            border-color: rgba(129, 140, 248, 0.28) !important;
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .form-control::placeholder,
+        [data-bs-theme="dark"] .topbar-search-input::placeholder {
+            color: rgba(203, 213, 225, 0.5) !important;
+        }
+
+        [data-bs-theme="dark"] .topbar-kbd {
+            background-color: #0f172a !important;
+            border-color: rgba(129, 140, 248, 0.3) !important;
+            color: #94a3b8 !important;
+        }
+
+        [data-bs-theme="dark"] .semester-pill-badge {
+            background: rgba(129, 140, 248, 0.16) !important;
+            border-color: rgba(129, 140, 248, 0.35) !important;
+            color: #c7d2fe !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag {
+            background: rgba(129, 140, 248, 0.18) !important;
+            border-color: rgba(129, 140, 248, 0.38) !important;
+            color: #c7d2fe !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag.amber {
+            background: rgba(245, 158, 11, 0.2) !important;
+            border-color: rgba(245, 158, 11, 0.4) !important;
+            color: #fcd34d !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag.emerald {
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-color: rgba(16, 185, 129, 0.4) !important;
+            color: #6ee7b7 !important;
+        }
+
+        [data-bs-theme="dark"] .bento-pill-tag.rose {
+            background: rgba(225, 29, 72, 0.22) !important;
+            border-color: rgba(225, 29, 72, 0.45) !important;
+            color: #fda4af !important;
+        }
+
+        [data-bs-theme="dark"] .bento-header-title,
+        [data-bs-theme="dark"] .bento-widget-title,
+        [data-bs-theme="dark"] .topbar-user-name,
+        [data-bs-theme="dark"] .search-result-item,
+        [data-bs-theme="dark"] .dark-text-white,
+        [data-bs-theme="dark"] .form-label {
             color: #ffffff !important;
-            border: none;
         }
 
-        .btn-indigo:hover {
-            background-color: #4338ca !important;
-            color: #ffffff !important;
+        [data-bs-theme="dark"] .bento-header-sub,
+        [data-bs-theme="dark"] .bento-widget-sub,
+        [data-bs-theme="dark"] .topbar-user-sub,
+        [data-bs-theme="dark"] .text-muted,
+        [data-bs-theme="dark"] .text-secondary {
+            color: rgba(226, 232, 240, 0.72) !important;
         }
 
-        @media (max-width: 992px) {
-            .admin-pipeline-grid { grid-template-columns: 1fr; }
-            .pipeline-steps { grid-template-columns: repeat(2, 1fr); }
+        [data-bs-theme="dark"] .border,
+        [data-bs-theme="dark"] .border-bottom,
+        [data-bs-theme="dark"] .border-top {
+            border-color: rgba(129, 140, 248, 0.22) !important;
+        }
+
+        [data-bs-theme="dark"] .table-bento {
+            --bs-table-bg: transparent;
+            --bs-table-color: #f8fafc;
+            --bs-table-hover-bg: rgba(129, 140, 248, 0.1);
+            color: #f8fafc !important;
+        }
+
+        [data-bs-theme="dark"] .table-bento thead th {
+            background-color: #020617 !important;
+            color: #cbd5e1 !important;
+            border-bottom-color: rgba(129, 140, 248, 0.25) !important;
+        }
+
+        [data-bs-theme="dark"] .table-bento tbody td {
+            background-color: transparent !important;
+            color: #f8fafc !important;
+            border-bottom-color: rgba(129, 140, 248, 0.16) !important;
         }
     </style>
 </head>
 <body>
-    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    {% set daftar_sidang = pendaftaran if (pendaftaran is defined and pendaftaran) else [] %}
+    {% set n_wait = daftar_sidang | selectattr('status_verifikasi', 'equalto', 'pending') | list | length %}
+    {% set n_ok = daftar_sidang | selectattr('status_verifikasi', 'equalto', 'verified') | list | length %}
+    {% set n_no = daftar_sidang | selectattr('status_verifikasi', 'equalto', 'rejected') | list | length %}
+    {% set periode_aktif = periode_akademik | default('2026/2027 Ganjil') %}
+    {% set nama_admin = (user.nama if (user is defined and user and user.nama) else session.nama) or 'Administrator Prodi' %}
+    {% set mhs_macet = mahasiswa_macet if (mahasiswa_macet is defined and mahasiswa_macet) else [] %}
+    {% set log_sistem = audit_logs if (audit_logs is defined and audit_logs) else [] %}
 
-    <!-- Sidebar Admin (Dark Slate & Indigo) dengan Dropdown -->
-    <div id="sidebar" class="sidebar sidebar-admin shadow-sm vh-100 d-flex flex-column">
-        <div class="sidebar-inner d-flex flex-column h-100">
-            <div class="flex-shrink-0">
-                <div class="d-flex align-items-center mb-4 px-3 pt-4">
-                    <div class="bg-primary text-white rounded p-2 me-2 d-flex align-items-center justify-content-center">
-                        <i class="bi bi-shield-lock-fill fs-5"></i>
-                    </div>
-                    <span class="fw-bold fs-5 tracking-wide">SIKAP <span class="text-primary">Admin</span></span>
+    <!-- 1. FLOATING ROUNDED SIDEBAR ADMIN -->
+    {% include '_sidebar_admin.html' %}
+
+    <!-- 2. AREA UTAMA + TOPBAR -->
+    <div class="main-content">
+        <header class="adm-topbar">
+            <div class="d-flex align-items-center gap-2 flex-grow-1">
+                <button type="button" class="topbar-icon-btn d-md-none" id="mobileAdminMenuBtn" aria-label="Menu">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="topbar-search-box">
+                    <i class="bi bi-search topbar-search-icon"></i>
+                    <input type="text" id="adminQuickSearch" class="topbar-search-input" placeholder="Cari NPM, menu kuota, reset password..." autocomplete="off">
+                    <span class="topbar-kbd">Ctrl K</span>
+                    <div class="topbar-search-results" id="adminSearchResults"></div>
                 </div>
             </div>
 
-            <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none;">
-                <nav class="sidebar-menu px-2">
-                    <a href="/dashboard/admin" class="nav-link-custom mb-1 rounded-3">
-                        <i class="bi bi-house-door me-3 fs-5"></i> Dashboard Admin
-                    </a>
+            <div class="topbar-actions">
+                <button type="button" class="semester-pill-badge" data-bs-toggle="modal" data-bs-target="#modalPengaturanKampus" title="Ubah Periode Akademik Aktif">
+                    <i class="bi bi-calendar-range"></i>
+                    <span>TA {{ periode_aktif }}</span>
+                </button>
 
-                    <!-- DROPDOWN KERJA PRAKTIK ADMIN -->
-                    <div class="mb-1">
-                        <a class="nav-link-custom active d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuKerjaPraktekAdmin" role="button" aria-expanded="true" aria-controls="menuKerjaPraktekAdmin">
-                            <span><i class="bi bi-briefcase me-3 fs-5"></i> Kerja Praktik</span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse show ps-3 mt-1" id="menuKerjaPraktekAdmin">
-                            <a href="/dashboard/admin" class="nav-link-custom active mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Plotting Sidang
-                            </a>
-                            <a href="/admin/kuota_dosen" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Kuota Dosen
-                            </a>
-                            <a href="/admin/mahasiswa" class="nav-link-custom rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Data Mahasiswa
-                            </a>
-                        </div>
+                <button type="button" class="topbar-icon-btn" id="themeToggle" title="Ganti Tema (Light / Dark Mode)">
+                    <i class="bi bi-moon-fill" id="themeIcon"></i>
+                </button>
+
+                <button type="button" class="topbar-icon-btn" data-bs-toggle="modal" data-bs-target="#modalBroadcast" title="Kirim Pengumuman Kampus">
+                    <i class="bi bi-megaphone-fill"></i>
+                    {% if n_wait > 0 %}
+                        <span class="topbar-dot-badge"></span>
+                    {% endif %}
+                </button>
+
+                <a href="/profil" class="topbar-profile-pill">
+                    <span class="topbar-avatar-initial">{{ nama_admin[0] | upper }}</span>
+                    <div class="topbar-user-info">
+                        <div class="topbar-user-name text-truncate">{{ nama_admin }}</div>
+                        <div class="topbar-user-sub">Super Admin Prodi</div>
                     </div>
-
-                    <hr class="text-muted opacity-25 my-2">
-
-                    <!-- DROPDOWN MANAJEMEN AKUN / SISTEM -->
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuManajemenAdmin" role="button" aria-expanded="false" aria-controls="menuManajemenAdmin">
-                            <span><i class="bi bi-gear-fill me-3 fs-5"></i> Manajemen Sistem</span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse ps-3 mt-1" id="menuManajemenAdmin">
-                            <a href="/admin/akun" class="nav-link-custom mb-1 rounded-3 py-2 d-block">
-                                <i class="bi bi-circle-fill me-2" style="font-size: 0.4rem;"></i> Manajemen Akun
-                            </a>
-                        </div>
-                    </div>
-                </nav>
+                </a>
             </div>
-            
-            <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto border-top border-light border-opacity-10">
-                <a href="/profil" class="nav-link-custom mb-1 rounded-3 d-flex align-items-center">
-                    <i class="bi bi-person-gear me-3 fs-5"></i> Profil Akun
-                </a>
-                <a href="/logout" class="nav-link-custom text-danger rounded-3 m-0 w-100 d-flex align-items-center">
-                    <i class="bi bi-box-arrow-right me-3 fs-5"></i> Logout
-                </a>
+        </header>
+
+        <div class="page adm-content-inner">
+            {% include '_flash.html' ignore missing %}
+
+            <!-- 1. HEADER & QUICK ACTIONS BAR -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="bento-pill-tag"><i class="bi bi-shield-check"></i> Production Control Panel</span>
+                        {% if maintenance_mode | default(false) %}
+                            <span class="bento-pill-tag rose"><i class="bi bi-cone-striped"></i> Maintenance Mode Aktif</span>
+                        {% else %}
+                            <span class="bento-pill-tag emerald"><i class="bi bi-broadcast"></i> Portal Kampus Online</span>
+                        {% endif %}
+                    </div>
+                    <h1 class="bento-header-title mb-1">Dashboard Operasional Admin</h1>
+                    <p class="bento-header-sub mb-0">Kendali terpusat jadwal sidang, kuota pembimbing, manajemen akun, dan kesehatan server SIKAP.</p>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn-bento-outline" data-bs-toggle="modal" data-bs-target="#modalImportExport">
+                        <i class="bi bi-file-earmark-spreadsheet text-success"></i>
+                        <span>Import / Export Excel</span>
+                    </button>
+                    <button type="button" class="btn-bento-outline" data-bs-toggle="modal" data-bs-target="#modalBroadcast">
+                        <i class="bi bi-megaphone text-primary"></i>
+                        <span>Broadcast Info</span>
+                    </button>
+                    <button type="button" class="btn-bento-indigo" data-bs-toggle="modal" data-bs-target="#modalPengaturanKampus">
+                        <i class="bi bi-sliders"></i>
+                        <span>Kontrol Periode</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. ROW 1: FEATURED HERO KPI + KONTROL SAKLAR PENDAFTARAN -->
+            <div class="row g-3 mb-4">
+                <div class="col-xl-7">
+                    <div class="bento-hero-card h-100 d-flex flex-column justify-content-between">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                            <div>
+                                <span class="bento-pill-tag light mb-2"><i class="bi bi-activity"></i> Antrean Verifikasi &amp; Plotting Sidang</span>
+                                <h2 class="fw-bold mb-1 text-white" style="font-size: 1.45rem; color: #ffffff !important;">
+                                    {% if n_wait > 0 %}
+                                        {{ n_wait }} Berkas Mahasiswa Menunggu Plotting Jadwal
+                                    {% else %}
+                                        Seluruh Berkas Sidang Sudah Terjadwal
+                                    {% endif %}
+                                </h2>
+                                <p class="small mb-0">
+                                    Sistem memeriksa bentrok ruangan dan jadwal dosen penguji secara otomatis saat penetapan sidang.
+                                </p>
+                            </div>
+                            <a href="#tabelVerifikasiSidang" class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-dark">
+                                <i class="bi bi-arrow-down-circle me-1"></i> Proses Antrean
+                            </a>
+                        </div>
+
+                        <div class="row g-2 pt-2 border-top border-white border-opacity-10">
+                            <div class="col-4">
+                                <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
+                                    <div class="small text-white-50">Menunggu</div>
+                                    <div class="fs-4 fw-bold text-warning">{{ n_wait }}</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
+                                    <div class="small text-white-50">Terjadwal</div>
+                                    <div class="fs-4 fw-bold text-info">{{ n_ok }}</div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3" style="background: rgba(255,255,255,0.08);">
+                                    <div class="small text-white-50">Ditolak / Revisi</div>
+                                    <div class="fs-4 fw-bold text-danger">{{ n_no }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SAKLAR GATE PENDAFTARAN (FITUR UTAMA KONTROL AKADEMIK) -->
+                <div class="col-xl-5">
+                    <div class="bento-widget-card h-100 d-flex flex-column justify-content-between">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <h5 class="bento-widget-title mb-0">Saklar Akses Portal Mahasiswa</h5>
+                                <p class="bento-widget-sub mb-0">Buka/tutup pengajuan mandiri sesuai kalender akademik</p>
+                            </div>
+                            <span class="bento-pill-tag">{{ periode_aktif }}</span>
+                        </div>
+
+                        <form action="/admin/pengaturan/gate" method="POST" class="d-flex flex-column gap-2">
+                            <div class="gate-toggle-row">
+                                <div>
+                                    <div class="fw-bold small dark-text-white">Pengajuan Pembimbing KP</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Pendaftaran tempat &amp; dosen KP</div>
+                                </div>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" name="gate_kp" {% if gate_kp | default(true) %}checked{% endif %}>
+                                </div>
+                            </div>
+
+                            <div class="gate-toggle-row">
+                                <div>
+                                    <div class="fw-bold small dark-text-white">Pendaftaran Sidang KP</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Upload laporan final &amp; transkrip</div>
+                                </div>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" name="gate_sidang_kp" {% if gate_sidang_kp | default(true) %}checked{% endif %}>
+                                </div>
+                            </div>
+
+                            <div class="gate-toggle-row">
+                                <div>
+                                    <div class="fw-bold small dark-text-white">Pengajuan Judul &amp; Sempro TA</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">Pendaftaran skripsi / tugas akhir</div>
+                                </div>
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" name="gate_ta" {% if gate_ta | default(true) %}checked{% endif %}>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end mt-1">
+                                <button type="submit" class="btn-bento-indigo py-1 px-3" style="font-size: 0.78rem;">
+                                    <i class="bi bi-save"></i> Simpan Status Portal
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ROW 2: FUNNEL PIPELINE AKADEMIK KAMPUS (REAL-TIME MONITORING) -->
+            <div class="bento-widget-card mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="icon-avatar-lg indigo"><i class="bi bi-diagram-3-fill"></i></div>
+                        <div>
+                            <h5 class="bento-widget-title mb-0">Funnel Progres Mahasiswa Angkatan Aktif</h5>
+                            <p class="bento-widget-sub mb-0">Distribusi posisi akademik mahasiswa dari tahap KP hingga Sidang Tugas Akhir</p>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="/admin/kuota_dosen" class="btn-bento-outline py-1 px-3" style="font-size: 0.78rem;">
+                            <i class="bi bi-people"></i> Beban Kuota Dosen ({{ dosen | length if dosen is defined else 0 }})
+                        </a>
+                        <a href="/admin/mahasiswa" class="btn-bento-outline py-1 px-3" style="font-size: 0.78rem;">
+                            <i class="bi bi-list-ul"></i> Direktori Mahasiswa
+                        </a>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="pipeline-step-box">
+                            <span class="bento-pill-tag mb-2">Tahap 1</span>
+                            <div class="fs-4 fw-extrabold dark-text-white">{{ stat_kp_aktif | default(0) }}</div>
+                            <div class="fw-bold small dark-text-white">Sedang KP</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Bimbingan lapangan</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="pipeline-step-box">
+                            <span class="bento-pill-tag amber mb-2">Tahap 2</span>
+                            <div class="fs-4 fw-extrabold dark-text-white">{{ n_wait }}</div>
+                            <div class="fw-bold small dark-text-white">Antre Sidang KP</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Verifikasi berkas</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="pipeline-step-box">
+                            <span class="bento-pill-tag emerald mb-2">Tahap 3</span>
+                            <div class="fs-4 fw-extrabold dark-text-white">{{ stat_lulus_kp | default(n_ok) }}</div>
+                            <div class="fw-bold small dark-text-white">Lulus KP</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Syarat TA terpenuhi</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="pipeline-step-box">
+                            <span class="bento-pill-tag mb-2">Tahap 4</span>
+                            <div class="fs-4 fw-extrabold dark-text-white">{{ stat_pra_sempro | default(0) }}</div>
+                            <div class="fw-bold small dark-text-white">Pra-Sempro TA</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Penyusunan proposal</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="pipeline-step-box">
+                            <span class="bento-pill-tag mb-2">Tahap 5</span>
+                            <div class="fs-4 fw-extrabold dark-text-white">{{ stat_pasca_sempro | default(0) }}</div>
+                            <div class="fw-bold small dark-text-white">Pasca-Sempro</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Penelitian &amp; bab akhir</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-2">
+                        <div class="pipeline-step-box">
+                            <span class="bento-pill-tag emerald mb-2">Tahap 6</span>
+                            <div class="fs-4 fw-extrabold dark-text-white">{{ stat_lulus_ta | default(0) }}</div>
+                            <div class="fw-bold small dark-text-white">Yudisium / Lulus</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">Nilai akhir terbit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. ROW 3: TABEL UTAMA VERIFIKASI & PLOTTING SIDANG KP -->
+            <div class="bento-widget-card mb-4" id="tabelVerifikasiSidang">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-avatar-lg indigo"><i class="bi bi-card-checklist"></i></div>
+                        <div>
+                            <h5 class="bento-widget-title mb-0">Verifikasi Kelengkapan &amp; Plotting Sidang KP</h5>
+                            <p class="bento-widget-sub mb-0">Periksa laporan final, transkrip, KRS, lalu tetapkan penguji dan jadwal ujian</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="text" id="filterTabelSidang" class="form-control form-control-sm rounded-pill px-3" placeholder="Filter NPM / Nama..." style="max-width: 210px;">
+                        <span class="bento-pill-tag">{{ daftar_sidang | length }} Total</span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bento align-middle small mb-0" id="tabelSidangAdmin">
+                        <thead>
+                            <tr>
+                                <th>Mahasiswa</th>
+                                <th>Judul KP</th>
+                                <th>Berkas Kelengkapan</th>
+                                <th>Status</th>
+                                <th>Jadwal &amp; Penguji</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ps in daftar_sidang %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold dark-text-white">{{ ps.nama_mahasiswa }}</div>
+                                    <span class="text-secondary">{{ ps.npm }}</span>
+                                </td>
+                                <td class="text-truncate fw-medium dark-text-white" style="max-width: 220px;" title="{{ ps.judul_kp }}">
+                                    {{ ps.judul_kp }}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% if ps.file_laporan_final %}
+                                            <a href="/uploads/sidang/{{ ps.file_laporan_final }}" target="_blank" class="bento-pill-tag text-decoration-none">
+                                                <i class="bi bi-file-pdf"></i> Laporan
+                                            </a>
+                                        {% endif %}
+                                        {% if ps.file_transkrip %}
+                                            <a href="/uploads/sidang/{{ ps.file_transkrip }}" target="_blank" class="bento-pill-tag text-decoration-none">
+                                                <i class="bi bi-file-pdf"></i> Transkrip
+                                            </a>
+                                        {% endif %}
+                                        {% if ps.file_krs %}
+                                            <a href="/uploads/sidang/{{ ps.file_krs }}" target="_blank" class="bento-pill-tag text-decoration-none">
+                                                <i class="bi bi-file-pdf"></i> KRS
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if ps.status_verifikasi == 'verified' %}
+                                        <span class="bento-pill-tag emerald"><i class="bi bi-check-circle-fill"></i> Disetujui</span>
+                                    {% elif ps.status_verifikasi == 'rejected' %}
+                                        <span class="bento-pill-tag rose"><i class="bi bi-x-circle-fill"></i> Ditolak</span>
+                                    {% else %}
+                                        <span class="bento-pill-tag amber"><i class="bi bi-hourglass-split"></i> Menunggu</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if ps.status_verifikasi == 'verified' %}
+                                        <div class="fw-bold dark-text-white">{{ ps.tanggal_sidang }}, {{ ps.waktu_sidang }}</div>
+                                        <span class="text-secondary small">
+                                            <i class="bi bi-geo-alt-fill text-primary me-1"></i>{{ ps.ruangan }} &middot; {{ ps.nama_penguji }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted small">Belum dijadwalkan</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if ps.status_verifikasi == 'pending' %}
+                                        <button type="button" class="btn-bento-indigo py-1 px-3" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#modalVerifikasi{{ ps.id_sidang }}">
+                                            <i class="bi bi-gear-fill"></i> Proses
+                                        </button>
+                                    {% elif ps.status_verifikasi == 'verified' %}
+                                        <button type="button" class="btn-bento-outline py-1 px-2" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#modalVerifikasi{{ ps.id_sidang }}" title="Reschedule / Ganti Penguji">
+                                            <i class="bi bi-pencil-square"></i> Ubah
+                                        </button>
+                                    {% else %}
+                                        <i class="bi bi-dash-circle text-muted"></i>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-5">
+                                    <i class="bi bi-inbox fs-2 d-block opacity-50 mb-2"></i>
+                                    Belum ada pendaftaran sidang KP yang masuk.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABEL VERIFIKASI & PLOTTING SIDANG TUGAS AKHIR (SEMPRO & SIDANG AKHIR) -->
+            {% set daftar_ta_sidang = pendaftaran_ta if (pendaftaran_ta is defined and pendaftaran_ta) else [] %}
+            <div class="bento-widget-card mb-4" id="tabelVerifikasiSidangTA">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="icon-avatar-lg emerald"><i class="bi bi-mortarboard-fill"></i></div>
+                        <div>
+                            <h5 class="bento-widget-title mb-0">Verifikasi &amp; Plotting Sidang Tugas Akhir (Sempro / Akhir)</h5>
+                            <p class="bento-widget-sub mb-0">Tetapkan Penguji 1, Penguji 2, dan jadwal ujian dengan validasi bentrok otomatis</p>
+                        </div>
+                    </div>
+                    <span class="bento-pill-tag emerald">{{ daftar_ta_sidang | length }} Pengajuan TA</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bento align-middle small mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mahasiswa</th>
+                                <th>Jenis &amp; Judul TA</th>
+                                <th>Pembimbing</th>
+                                <th>Berkas</th>
+                                <th>Status &amp; Jadwal</th>
+                                <th class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for st in daftar_ta_sidang %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold dark-text-white">{{ st.nama_mahasiswa }}</div>
+                                    <span class="text-secondary">{{ st.npm }}</span>
+                                </td>
+                                <td>
+                                    <span class="bento-pill-tag mb-1">{{ 'SEMPRO' if st.jenis_sidang == 'sempro' else 'SIDANG AKHIR' }}</span>
+                                    <div class="fw-medium dark-text-white text-truncate" style="max-width: 220px;" title="{{ st.judul_ta }}">{{ st.judul_ta }}</div>
+                                </td>
+                                <td>
+                                    <div class="small dark-text-white">P1: {{ st.nama_p1 or '-' }}</div>
+                                    <div class="small text-secondary">P2: {{ st.nama_p2 or '-' }}</div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% if st.file_naskah %}
+                                            <a href="/uploads/sidang/{{ st.file_naskah }}" target="_blank" class="bento-pill-tag text-decoration-none"><i class="bi bi-file-pdf"></i> Naskah</a>
+                                        {% endif %}
+                                        {% if st.file_turnitin %}
+                                            <a href="/uploads/sidang/{{ st.file_turnitin }}" target="_blank" class="bento-pill-tag text-decoration-none"><i class="bi bi-file-pdf"></i> Turnitin</a>
+                                        {% endif %}
+                                        {% if st.file_bebas_pustaka %}
+                                            <a href="/uploads/sidang/{{ st.file_bebas_pustaka }}" target="_blank" class="bento-pill-tag text-decoration-none"><i class="bi bi-file-pdf"></i> Pustaka</a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if st.status_verifikasi == 'verified' %}
+                                        <span class="bento-pill-tag emerald mb-1">Terjadwal</span>
+                                        <div class="small dark-text-white">{{ st.tanggal_sidang }} &middot; {{ st.waktu_sidang }} ({{ st.ruangan }})</div>
+                                    {% elif st.status_verifikasi == 'rejected' %}
+                                        <span class="bento-pill-tag rose">Ditolak</span>
+                                    {% else %}
+                                        <span class="bento-pill-tag amber">Menunggu Plotting</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if st.status_verifikasi == 'pending' %}
+                                        <button type="button" class="btn-bento-indigo py-1 px-3" style="font-size: 0.78rem;" data-bs-toggle="modal" data-bs-target="#modalVerifikasiTA{{ st.id_sidang_ta }}">
+                                            <i class="bi bi-calendar-plus"></i> Plot Tim
+                                        </button>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Belum ada pendaftaran Sempro / Sidang Akhir TA yang masuk.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- MODAL PLOTTING PENGUJI 1 & PENGUJI 2 SIDANG TA -->
+            {% for st in daftar_ta_sidang if st.status_verifikasi == 'pending' %}
+            <div class="modal fade" id="modalVerifikasiTA{{ st.id_sidang_ta }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content" style="border-radius: 22px; overflow: hidden;">
+                        <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0f172a, #4f46e5);">
+                            <div>
+                                <h6 class="modal-title fw-bold mb-0">Plotting {{ st.jenis_sidang | upper }} TA &mdash; {{ st.nama_mahasiswa }}</h6>
+                                <small class="text-white-50">Pembimbing: {{ st.nama_p1 }} &amp; {{ st.nama_p2 or '-' }}</small>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4 small">
+                            <form action="/admin/ta/verifikasi_sidang" method="POST" class="mb-3">
+                                <input type="hidden" name="id_sidang_ta" value="{{ st.id_sidang_ta }}">
+                                <input type="hidden" name="aksi" value="terima">
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Dosen Penguji 1 (Ketua Penguji) <span class="text-danger">*</span></label>
+                                    <select name="id_penguji_1" class="form-select rounded-3" required>
+                                        <option value="" disabled selected>-- Pilih Penguji 1 --</option>
+                                        {% for d in dosen if d.id != st.id_dosen_p1 and d.id != st.id_dosen_p2 %}
+                                            <option value="{{ d.id }}">{{ d.nama }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Dosen Penguji 2 (Opsional)</label>
+                                    <select name="id_penguji_2" class="form-select rounded-3">
+                                        <option value="">-- Tanpa Penguji 2 --</option>
+                                        {% for d in dosen if d.id != st.id_dosen_p1 and d.id != st.id_dosen_p2 %}
+                                            <option value="{{ d.id }}">{{ d.nama }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold">Tanggal Sidang <span class="text-danger">*</span></label>
+                                        <input type="date" name="tanggal_sidang" class="form-control rounded-3" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label fw-semibold">Waktu Sidang <span class="text-danger">*</span></label>
+                                        <input type="time" name="waktu_sidang" class="form-control rounded-3" required>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Ruangan / Link Meeting <span class="text-danger">*</span></label>
+                                    <input type="text" name="ruangan" class="form-control rounded-3" placeholder="Contoh: Ruang Sidang Teknik / Zoom" required>
+                                </div>
+
+                                <button type="submit" class="btn-bento-indigo w-100 justify-content-center py-2">
+                                    <i class="bi bi-check-lg"></i> Tetapkan Jadwal &amp; Tim Penilai
+                                </button>
+                            </form>
+
+                            <hr class="opacity-25">
+                            <form action="/admin/ta/verifikasi_sidang" method="POST">
+                                <input type="hidden" name="id_sidang_ta" value="{{ st.id_sidang_ta }}">
+                                <input type="hidden" name="aksi" value="tolak">
+                                <label class="form-label fw-semibold text-danger">Tolak Berkas Sidang TA</label>
+                                <textarea name="catatan_admin" class="form-control rounded-3 mb-2" rows="2" placeholder="Catatan perbaikan berkas..." required></textarea>
+                                <button type="submit" class="btn btn-outline-danger w-100 fw-semibold rounded-pill py-2">Tolak Pendaftaran</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- 5. ROW 4: EARLY WARNING MAHASISWA MACET + UTILITAS SERVER & AUDIT TRAIL -->
+            <div class="row g-3">
+                <!-- EARLY WARNING MAHASISWA INAKTIF -->
+                <div class="col-lg-5">
+                    <div class="bento-widget-card h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="icon-avatar-lg rose"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                                <div>
+                                    <h5 class="bento-widget-title mb-0">Early Warning Bimbingan</h5>
+                                    <p class="bento-widget-sub mb-0">Mahasiswa tanpa aktivitas logbook &gt; 30 hari</p>
+                                </div>
+                            </div>
+                            <span class="bento-pill-tag rose">{{ mhs_macet | length }} Alert</span>
+                        </div>
+
+                        {% if mhs_macet %}
+                            <div class="d-flex flex-column gap-2">
+                                {% for m in mhs_macet[:5] %}
+                                <div class="gate-toggle-row">
+                                    <div>
+                                        <div class="fw-bold small dark-text-white">{{ m.nama }} <span class="text-muted fw-normal">({{ m.npm }})</span></div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">Pembimbing: {{ m.nama_dosen }} &middot; Pasif {{ m.hari_pasif }} hari</div>
+                                    </div>
+                                    <span class="bento-pill-tag amber">{{ m.tahap }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4 text-muted small">
+                                <i class="bi bi-shield-check fs-2 d-block text-success opacity-75 mb-2"></i>
+                                Tidak ada mahasiswa bimbingan yang terdeteksi melewati batas 30 hari tanpa logbook.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- AUDIT TRAIL AKTIVITAS -->
+                <div class="col-lg-4">
+                    <div class="bento-widget-card h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="icon-avatar-lg amber"><i class="bi bi-clock-history"></i></div>
+                                <div>
+                                    <h5 class="bento-widget-title mb-0">Audit Trail Sistem</h5>
+                                    <p class="bento-widget-sub mb-0">Log perubahan jadwal &amp; akun sensitif</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if log_sistem %}
+                            <div class="d-flex flex-column gap-2 small">
+                                {% for item in log_sistem[:5] %}
+                                <div class="p-2 rounded-3 border">
+                                    <div class="fw-semibold dark-text-white">{{ item.aksi }}</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ item.aktor }} &middot; {{ item.waktu }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="d-flex flex-column gap-2 small">
+                                <div class="gate-toggle-row">
+                                    <div>
+                                        <div class="fw-semibold dark-text-white">Verifikasi &amp; Plotting Sidang</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">Tercatat otomatis setiap admin menyimpan jadwal</div>
+                                    </div>
+                                    <span class="bento-pill-tag emerald">Aktif</span>
+                                </div>
+                                <div class="gate-toggle-row">
+                                    <div>
+                                        <div class="fw-semibold dark-text-white">Override Dosen Pembimbing</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">Tersedia di menu Kuota &amp; Plotting Dosen</div>
+                                    </div>
+                                    <span class="bento-pill-tag">Siap</span>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- INFRASTRUKTUR, BACKUP & MAINTENANCE -->
+                <div class="col-lg-3">
+                    <div class="bento-widget-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <div class="icon-avatar-lg emerald"><i class="bi bi-hdd-rack-fill"></i></div>
+                                <div>
+                                    <h5 class="bento-widget-title mb-0">Server &amp; Utilitas</h5>
+                                    <p class="bento-widget-sub mb-0">Pemeliharaan hosting</p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-column gap-2">
+                                <a href="/admin/akun" class="sys-tool-btn">
+                                    <i class="bi bi-key-fill text-primary"></i>
+                                    <span>Reset Password Massal / User</span>
+                                </a>
+                                <a href="/admin/backup/db" class="sys-tool-btn">
+                                    <i class="bi bi-database-down text-success"></i>
+                                    <span>Backup Database (.SQL)</span>
+                                </a>
+                                <a href="/admin/storage/cleanup" class="sys-tool-btn" onclick="return confirm('Bersihkan file PDF lampiran yang tidak terpakai (orphaned files)?')">
+                                    <i class="bi bi-folder-x text-warning"></i>
+                                    <span>Bersihkan File Sampah</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <span class="text-muted">Storage Uploads</span>
+                            <span class="fw-bold dark-text-white">{{ storage_used | default('Normal') }}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Main Content Area -->
-    <div class="main-content"><div class="page">
-        {% set n_wait = pendaftaran|selectattr('status_verifikasi', 'equalto', 'pending')|list|length %}
-        {% set n_ok = pendaftaran|selectattr('status_verifikasi', 'equalto', 'verified')|list|length %}
-        {% set n_no = pendaftaran|selectattr('status_verifikasi', 'equalto', 'rejected')|list|length %}
-
-        <div class="hero-banner-sub-admin">
-            <canvas id="matrixCanvas" class="matrix-bg"></canvas>
-            <div class="hero-content d-flex justify-content-between align-items-center w-100">
-                <div>
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge-admin-hero"><i class="bi bi-shield-check me-1"></i> Control Panel Admin</span>
-                    </div>
-                    <h1 class="hero-sub-title">Verifikasi dan Jadwal Sidang KP</h1>
-                    <p class="hero-sub-subtitle">
-                        {% if n_wait %}{{ n_wait }} pendaftaran menunggu Anda periksa berkasnya dan tentukan jadwalnya[cite: 44].{% else %}Tidak ada pendaftaran yang menunggu diproses[cite: 44].{% endif %}
-                    </p>
-                </div>
-                <div class="text-end d-none d-md-block">
-                    <i class="bi bi-sliders fs-1 text-white opacity-75"></i>
-                </div>
-            </div>
-        </div>
-
-        {% include '_flash.html' %}
-
-        <div class="admin-pipeline-grid">
-            <div class="pipeline-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="fw-bold text-dark small text-uppercase tracking-wider">
-                        <i class="bi bi-diagram-3-fill text-primary me-1"></i> Monitoring Alur Akademik Mahasiswa
-                    </span>
-                    <span class="badge bg-light text-secondary border">Pipeline Status</span>
-                </div>
-                
-                <div class="pipeline-steps">
-                    <div class="pipeline-step success-step">
-                        <div class="step-icon step-icon-indigo"><i class="bi bi-check-lg"></i></div>
-                        <div class="step-title">1. Pembimbing</div>
-                        <div class="step-desc">Pengajuan dosen disetujui[cite: 44]</div>
-                    </div>
-                    <div class="pipeline-step success-step">
-                        <div class="step-icon step-icon-indigo"><i class="bi bi-check-lg"></i></div>
-                        <div class="step-title">2. Logbook</div>
-                        <div class="step-desc">Syarat min. 6x ACC[cite: 44]</div>
-                    </div>
-                    <div class="pipeline-step {% if n_wait > 0 %}active-step{% else %}success-step{% endif %}">
-                        <div class="step-icon {% if n_wait > 0 %}step-icon-active{% else %}step-icon-indigo{% endif %}">
-                            {% if n_wait > 0 %}{{ n_wait }}{% else %}<i class="bi bi-check-lg"></i>{% endif %}
-                        </div>
-                        <div class="step-title">3. Sidang KP</div>
-                        <div class="step-desc">Verifikasi & Plotting Admin[cite: 44]</div>
-                    </div>
-                    <div class="pipeline-step">
-                        <div class="step-icon step-icon-neutral"><i class="bi bi-lock-fill"></i></div>
-                        <div class="step-title">4. Tugas Akhir</div>
-                        <div class="step-desc">Terbuka pasca lulus KP[cite: 44]</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stat-action-card">
-                <div class="d-flex align-items-center gap-2 mb-2 text-primary fw-bold small">
-                    <i class="bi bi-pie-chart-fill"></i> Progress Plotting Sidang
-                </div>
-                <div class="stat-box-inner">
-                    <div class="display-6 fw-bold text-dark mb-0">{{ n_ok }}<span class="fs-5 text-muted">/{{ pendaftaran|length }}</span></div>
-                    <span class="text-muted small fw-medium">Pendaftaran Berkas Disetujui[cite: 44]</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="row g-3 mb-4">
-            <div class="col-md-4">
-                <div class="card-modern p-3 d-flex align-items-center">
-                    <div class="icon-box bg-warning bg-opacity-10 text-warning me-3"><i class="bi bi-hourglass-split"></i></div>
-                    <div><h3 class="fw-bold mb-0 text-dark">{{ n_wait }}</h3><span class="text-muted small">Menunggu Diproses[cite: 44]</span></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-modern p-3 d-flex align-items-center">
-                    <div class="icon-box bg-primary bg-opacity-10 text-primary me-3"><i class="bi bi-check-circle-fill"></i></div>
-                    <div><h3 class="fw-bold mb-0 text-dark">{{ n_ok }}</h3><span class="text-muted small">Sudah Dijadwalkan[cite: 44]</span></div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-modern p-3 d-flex align-items-center">
-                    <div class="icon-box bg-danger bg-opacity-10 text-danger me-3"><i class="bi bi-x-circle-fill"></i></div>
-                    <div><h3 class="fw-bold mb-0 text-dark">{{ n_no }}</h3><span class="text-muted small">Berkas Ditolak[cite: 44]</span></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-modern p-4">
-            <h6 class="fw-bold mb-4 d-flex align-items-center">
-                <div class="icon-box bg-primary bg-opacity-10 text-primary me-3"><i class="bi bi-card-checklist"></i></div>
-                Pendaftaran Sidang Kerja Praktek
-            </h6>
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle small mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-secondary fw-semibold">Mahasiswa</th>
-                            <th class="text-secondary fw-semibold">Judul KP</th>
-                            <th class="text-secondary fw-semibold">Berkas Kelengkapan</th>
-                            <th class="text-secondary fw-semibold">Status</th>
-                            <th class="text-secondary fw-semibold">Jadwal & Dosen Penguji</th>
-                            <th class="text-center text-secondary fw-semibold">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for ps in pendaftaran %}
-                        <tr>
-                            <td><strong class="text-dark">{{ ps.nama_mahasiswa }}</strong><br><span class="text-muted">{{ ps.npm }}</span></td>
-                            <td class="text-truncate" style="max-width: 200px" title="{{ ps.judul_kp }}">{{ ps.judul_kp }}[cite: 44]</td>
-                            <td>
-                                <div class="d-flex flex-column gap-1">
-                                    <a href="/uploads/sidang/{{ ps.file_laporan_final }}" target="_blank" class="badge bg-light text-primary border text-decoration-none text-start"><i class="bi bi-file-pdf me-1"></i> Laporan[cite: 44]</a>
-                                    <a href="/uploads/sidang/{{ ps.file_transkrip }}" target="_blank" class="badge bg-light text-primary border text-decoration-none text-start"><i class="bi bi-file-pdf me-1"></i> Transkrip[cite: 44]</a>
-                                    {% if ps.file_krs %}
-                                    <a href="/uploads/sidang/{{ ps.file_krs }}" target="_blank" class="badge bg-light text-primary border text-decoration-none text-start"><i class="bi bi-file-pdf me-1"></i> KRS[cite: 44]</a>
-                                    {% endif %}
-                                </div>
-                            </td>
-                            <td>
-                                {% if ps.status_verifikasi == 'verified' %}
-                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 rounded-pill">Disetujui[cite: 44]</span>
-                                {% elif ps.status_verifikasi == 'rejected' %}
-                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1 rounded-pill">Ditolak[cite: 44]</span>
-                                {% else %}
-                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 rounded-pill">Menunggu[cite: 44]</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if ps.status_verifikasi == 'verified' %}
-                                    <strong class="text-dark">{{ ps.tanggal_sidang }}, {{ ps.waktu_sidang }}</strong><br>
-                                    <span class="text-muted small"><i class="bi bi-geo-alt me-1 text-primary"></i>{{ ps.ruangan }} &middot; {{ ps.nama_penguji }}[cite: 44]</span>
-                                {% else %}
-                                    <span class="text-muted small">Belum dijadwalkan[cite: 44]</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-center">
-                                {% if ps.status_verifikasi == 'pending' %}
-                                <button class="btn btn-indigo btn-sm rounded-pill px-3 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#modalVerifikasi{{ ps.id_sidang }}">
-                                    <i class="bi bi-gear-fill me-1"></i> Proses[cite: 44]
-                                </button>
-                                {% else %}
-                                <i class="bi bi-check2-all text-primary fs-5"></i>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr><td colspan="6" class="text-center text-muted py-5">Belum ada pendaftaran sidang. Pendaftaran dari mahasiswa akan muncul di sini[cite: 44].</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        {% for ps in pendaftaran if ps.status_verifikasi == 'pending' %}
-        <div class="modal fade" id="modalVerifikasi{{ ps.id_sidang }}" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content" style="border-radius: 16px;">
-                    <div class="modal-header border-bottom-0 pb-0">
-                        <h6 class="modal-title fw-bold text-dark d-flex align-items-center">
-                            <i class="bi bi-shield-check text-primary me-2 fs-5"></i> Proses Pendaftaran {{ ps.nama_mahasiswa }}[cite: 44]
+    <!-- ==========================================================================
+         MODAL 1: VERIFIKASI & PLOTTING / RESCHEDULE SIDANG KP
+         ========================================================================== -->
+    {% for ps in daftar_sidang if ps.status_verifikasi in ['pending', 'verified'] %}
+    <div class="modal fade" id="modalVerifikasi{{ ps.id_sidang }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 22px; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0f172a, #4f46e5);">
+                    <div>
+                        <h6 class="modal-title fw-bold mb-0">
+                            <i class="bi bi-shield-check me-2"></i>{{ 'Ubah Jadwal Sidang' if ps.status_verifikasi == 'verified' else 'Verifikasi Sidang' }} &mdash; {{ ps.nama_mahasiswa }}
                         </h6>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        <small class="text-white-50">NPM: {{ ps.npm }}</small>
                     </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4 small">
+                    <form action="/admin/verifikasi_sidang" method="POST" class="mb-3">
+                        <input type="hidden" name="id_sidang" value="{{ ps.id_sidang }}">
+                        <input type="hidden" name="aksi" value="terima">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Dosen Penguji <span class="text-danger">*</span></label>
+                            <select name="id_penguji" class="form-select rounded-3" required>
+                                <option value="" disabled {% if not ps.id_penguji %}selected{% endif %}>-- Pilih Dosen Penguji --</option>
+                                {% for d in dosen %}
+                                    <option value="{{ d.id }}" {% if ps.id_penguji == d.id %}selected{% endif %}>{{ d.nama }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Tanggal Sidang <span class="text-danger">*</span></label>
+                                <input type="date" name="tanggal_sidang" class="form-control rounded-3" value="{{ ps.tanggal_sidang or '' }}" required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-semibold">Waktu Sidang <span class="text-danger">*</span></label>
+                                <input type="time" name="waktu_sidang" class="form-control rounded-3" value="{{ ps.waktu_sidang or '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ruangan / Tautan Rapat <span class="text-danger">*</span></label>
+                            <input type="text" name="ruangan" class="form-control rounded-3" value="{{ ps.ruangan or '' }}" placeholder="Contoh: Lab Komputer 1 / Google Meet" required>
+                        </div>
+
+                        <button type="submit" class="btn-bento-indigo w-100 justify-content-center py-2">
+                            <i class="bi bi-check-lg"></i> Simpan Jadwal &amp; Terbitkan Undangan
+                        </button>
+                    </form>
+
+                    {% if ps.status_verifikasi == 'pending' %}
+                    <hr class="opacity-25">
+                    <form action="/admin/verifikasi_sidang" method="POST">
+                        <input type="hidden" name="id_sidang" value="{{ ps.id_sidang }}">
+                        <input type="hidden" name="aksi" value="tolak">
+                        <label class="form-label fw-semibold text-danger">Tolak Berkas &amp; Minta Revisi</label>
+                        <textarea name="catatan_admin" class="form-control rounded-3 mb-2" rows="2" placeholder="Alasan penolakan (mis. transkrip belum dilegalisir / file buram)..." required></textarea>
+                        <button type="submit" class="btn btn-outline-danger w-100 fw-semibold rounded-pill py-2">
+                            <i class="bi bi-x-circle me-1"></i> Tolak Pendaftaran
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- ==========================================================================
+         MODAL 2: PENGATURAN PERIODE AKADEMIK, KOP SURAT & MAINTENANCE MODE
+         ========================================================================== -->
+    <div class="modal fade" id="modalPengaturanKampus" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 22px; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0f172a, #4f46e5);">
+                    <h6 class="modal-title fw-bold mb-0"><i class="bi bi-sliders2 me-2"></i>Pengaturan Periode &amp; Sistem Kampus</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/admin/pengaturan/sistem" method="POST">
                     <div class="modal-body p-4 small">
-                        <form action="/admin/verifikasi_sidang" method="POST" class="mb-4">
-                            <input type="hidden" name="id_sidang" value="{{ ps.id_sidang }}">
-                            <input type="hidden" name="aksi" value="terima">
-                            <p class="fw-bold mb-3 text-secondary">Setujui berkas dan atur jadwal sidang[cite: 44]</p>
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-secondary">Dosen Penguji[cite: 44]</label>
-                                <select name="id_penguji" class="form-select rounded-3" required>
-                                    <option value="" disabled selected>Pilih dosen penguji[cite: 44]</option>
-                                    {% for d in dosen %}
-                                        <option value="{{ d.id }}">{{ d.nama }}[cite: 44]</option>
-                                    {% endfor %}
-                                </select>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tahun Akademik &amp; Semester Aktif</label>
+                            <input type="text" name="periode_akademik" class="form-control rounded-3" value="{{ periode_aktif }}" placeholder="Contoh: 2026/2027 Ganjil" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Ketua Program Studi (Penanda Tangan Berita Acara)</label>
+                            <input type="text" name="nama_kaprodi" class="form-control rounded-3" value="{{ nama_kaprodi | default('') }}" placeholder="Contoh: Dr. Eng. Budi Santoso, M.T.">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">NIP / NIDN Kaprodi</label>
+                            <input type="text" name="nip_kaprodi" class="form-control rounded-3" value="{{ nip_kaprodi | default('') }}" placeholder="Contoh: 198504122010121002">
+                        </div>
+                        <div class="gate-toggle-row border-danger border-opacity-25">
+                            <div>
+                                <div class="fw-bold text-danger">Mode Pemeliharaan (Maintenance Mode)</div>
+                                <div class="text-muted" style="font-size: 0.72rem;">Kunci sementara akses Mahasiswa &amp; Dosen saat migrasi server</div>
                             </div>
-
-                            <div class="row g-3 mb-3">
-                                <div class="col-6">
-                                    <label class="form-label fw-semibold text-secondary">Tanggal Sidang[cite: 44]</label>
-                                    <input type="date" name="tanggal_sidang" class="form-control rounded-3" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label fw-semibold text-secondary">Waktu Sidang[cite: 44]</label>
-                                    <input type="time" name="waktu_sidang" class="form-control rounded-3" required>
-                                </div>
+                            <div class="form-check form-switch m-0">
+                                <input class="form-check-input" type="checkbox" name="maintenance_mode" {% if maintenance_mode | default(false) %}checked{% endif %}>
                             </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                        <button type="button" class="btn-bento-outline" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn-bento-indigo"><i class="bi bi-check-lg"></i> Simpan Konfigurasi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-secondary">Ruangan / Tautan Rapat[cite: 44]</label>
-                                <input type="text" name="ruangan" class="form-control rounded-3" placeholder="Contoh: Lab Komputer 1 / Zoom Link" required[cite: 44]>
-                            </div>
+    <!-- ==========================================================================
+         MODAL 3: BROADCAST PENGUMUMAN KE DASHBOARD MAHASISWA & DOSEN
+         ========================================================================== -->
+    <div class="modal fade" id="modalBroadcast" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 22px; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0f172a, #4f46e5);">
+                    <h6 class="modal-title fw-bold mb-0"><i class="bi bi-megaphone-fill me-2"></i>Kirim Pengumuman Portal Kampus</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="/admin/pengumuman" method="POST">
+                    <div class="modal-body p-4 small">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Target Penerima</label>
+                            <select name="target_role" class="form-select rounded-3">
+                                <option value="all">Semua Pengguna (Mahasiswa &amp; Dosen)</option>
+                                <option value="mahasiswa">Khusus Mahasiswa</option>
+                                <option value="dosen">Khusus Dosen</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Judul Pengumuman</label>
+                            <input type="text" name="judul_pengumuman" class="form-control rounded-3" placeholder="Contoh: Batas Akhir Upload Berkas Sempro Gelombang II" required>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label fw-semibold">Isi Pesan Banner</label>
+                            <textarea name="isi_pengumuman" class="form-control rounded-3" rows="3" placeholder="Tuliskan informasi penting yang akan tampil di bagian atas dashboard pengguna..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                        <button type="button" class="btn-bento-outline" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn-bento-indigo"><i class="bi bi-send-fill"></i> Tayangkan Sekarang</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
-                            <button type="submit" class="btn btn-indigo w-100 fw-bold rounded-3 py-2 shadow-sm">
-                                Setujui dan Simpan Jadwal[cite: 44]
-                            </button>
-                        </form>
+    <!-- ==========================================================================
+         MODAL 4: IMPORT AKUN MASSAL & EXPORT REKAP EXCEL AKREDITASI
+         ========================================================================== -->
+    <div class="modal fade" id="modalImportExport" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 22px; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #0f172a, #4f46e5);">
+                    <h6 class="modal-title fw-bold mb-0"><i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>Import Data SIAKAD &amp; Export Rekap</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 small">
+                    <form action="/admin/import/users" method="POST" enctype="multipart/form-data" class="mb-4">
+                        <label class="form-label fw-bold">1. Import Akun Mahasiswa / Dosen (.xlsx / .csv)</label>
+                        <p class="text-muted mb-2" style="font-size: 0.76rem;">Format kolom wajib: <code>username, nama, role, password_default</code></p>
+                        <div class="input-group">
+                            <input type="file" name="file_import" class="form-control rounded-start-3" accept=".xlsx,.csv" required>
+                            <button type="submit" class="btn btn-primary fw-semibold px-3">Upload</button>
+                        </div>
+                    </form>
 
-                        <hr class="opacity-25">
+                    <hr class="opacity-25">
 
-                        <form action="/admin/verifikasi_sidang" method="POST">
-                            <input type="hidden" name="id_sidang" value="{{ ps.id_sidang }}">
-                            <input type="hidden" name="aksi" value="tolak">
-                            <label class="form-label fw-semibold text-danger">Tolak Berkas & Minta Revisi[cite: 44]</label>
-                            <textarea name="catatan_admin" class="form-control rounded-3 mb-3" rows="2" placeholder="Jelaskan alasan penolakan, mis. transkrip nilai buram" required[cite: 44]></textarea>
-                            <button type="submit" class="btn btn-outline-danger w-100 fw-semibold rounded-3 py-2">
-                                Tolak Pendaftaran[cite: 44]
-                            </button>
-                        </form>
+                    <label class="form-label fw-bold d-block mb-2">2. Export Laporan Prodi &amp; Borang Akreditasi (.xlsx)</label>
+                    <div class="d-grid gap-2">
+                        <a href="/admin/export/rekap_kp" class="sys-tool-btn">
+                            <i class="bi bi-download text-primary"></i>
+                            <span>Download Rekap Bimbingan &amp; Nilai KP</span>
+                        </a>
+                        <a href="/admin/export/rekap_ta" class="sys-tool-btn">
+                            <i class="bi bi-download text-success"></i>
+                            <span>Download Rekap Judul &amp; Kelulusan Tugas Akhir</span>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
-        {% endfor %}
+    </div>
 
-    </div></div>
-
-    <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const canvas = document.getElementById('matrixCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        function resizeCanvas() { canvas.width = canvas.parentElement.offsetWidth; canvas.height = canvas.parentElement.offsetHeight; }
-        resizeCanvas(); window.addEventListener('resize', resizeCanvas);
-        const characters = '011001010{}<>/=+$#@;*ADM';
-        const fontSize = 13;
-        let columns = Math.floor(canvas.width / fontSize);
-        let drops = Array(columns).fill(1);
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.15)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#818cf8';
-            ctx.font = `${fontSize}px monospace`;
-            for (let i = 0; i < drops.length; i++) {
-                const text = characters.charAt(Math.floor(Math.random() * characters.length));
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) { drops[i] = 0; }
-                drops[i]++;
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Dark Mode Toggle
+            const themeBtn = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            function applyTheme(mode) {
+                document.documentElement.setAttribute('data-bs-theme', mode);
+                document.body.setAttribute('data-bs-theme', mode);
+                if (themeIcon) {
+                    themeIcon.className = mode === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-fill';
+                }
             }
-        }
-        setInterval(drawMatrix, 50);
-    });
+            applyTheme(document.documentElement.getAttribute('data-bs-theme') || 'light');
+
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    localStorage.setItem('theme', next);
+                    applyTheme(next);
+                });
+            }
+
+            // 2. Live Filter Tabel Sidang KP
+            const filterInput = document.getElementById('filterTabelSidang');
+            const tableSidang = document.getElementById('tabelSidangAdmin');
+            if (filterInput && tableSidang) {
+                filterInput.addEventListener('input', function () {
+                    const q = this.value.toLowerCase().trim();
+                    const rows = tableSidang.querySelectorAll('tbody tr');
+                    rows.forEach(row => {
+                        const text = row.textContent.toLowerCase();
+                        row.style.display = text.includes(q) ? '' : 'none';
+                    });
+                });
+            }
+
+            // 3. Quick Command Search Admin (Ctrl + K)
+            const adminMenus = [
+                { label: 'Verifikasi & Plotting Sidang KP', url: '#tabelVerifikasiSidang', tag: 'Sidang' },
+                { label: 'Kuota & Override Dosen Pembimbing', url: '/admin/kuota_dosen', tag: 'Dosen' },
+                { label: 'Data & Status Mahasiswa', url: '/admin/mahasiswa', tag: 'Mahasiswa' },
+                { label: 'Manajemen Akun & Reset Password', url: '/admin/akun', tag: 'Akun' },
+                { label: 'Jadwal Seminar Proposal (Sempro)', url: '/admin/ta/sempro', tag: 'TA' },
+                { label: 'Sidang Akhir & Rekap Nilai TA', url: '/admin/ta/sidang', tag: 'TA' },
+                { label: 'Backup Database (.SQL)', url: '/admin/backup/db', tag: 'Server' }
+            ];
+            const searchInput = document.getElementById('adminQuickSearch');
+            const searchResults = document.getElementById('adminSearchResults');
+
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault();
+                    if (searchInput) searchInput.focus();
+                }
+            });
+
+            if (searchInput && searchResults) {
+                searchInput.addEventListener('input', function () {
+                    const q = this.value.toLowerCase().trim();
+                    if (!q) {
+                        searchResults.classList.remove('show');
+                        return;
+                    }
+                    const matches = adminMenus.filter(m => m.label.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
+                    searchResults.innerHTML = matches.length
+                        ? matches.map(m => `<a href="${m.url}" class="search-result-item"><span>${m.label}</span><span class="bento-pill-tag">${m.tag}</span></a>`).join('')
+                        : `<div class="p-2 text-muted small text-center">Menu tidak ditemukan</div>`;
+                    searchResults.classList.add('show');
+                });
+
+                document.addEventListener('click', function (e) {
+                    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                        searchResults.classList.remove('show');
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

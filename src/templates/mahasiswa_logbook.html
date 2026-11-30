@@ -24,6 +24,9 @@
         /* ==========================================================================
            PALET WARNA MAHASISWA: #0284C7 (BIRU UTAMA) + #D9541E (ORANYE) + #0F1B3D
            ========================================================================== */
+        /* ==========================================================================
+        PALET WARNA MAHASISWA: #0284C7 (BIRU UTAMA) + #D9541E (ORANYE) + #0F1B3D
+        ========================================================================== */
         :root {
             --mhs-blue: #0284C7;
             --mhs-blue-hover: #0369a1;
@@ -38,69 +41,119 @@
             --mhs-green-light: #4ade80;
             --mhs-red: #dc2626;
             --mhs-red-light: #f87171;
-            --bento-bg: #F4F7FA;
-            --sidebar-w: 260px;
-            --sidebar-w-mini: 82px;
+            --bento-bg: #E7EDF5;
+            --bento-border: #CBD5E1;
+            --outer-gap: 12px;
+            --sidebar-w: 248px;
+            --sidebar-w-mini: 72px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
         body, .main-content, .page {
             background-color: var(--bento-bg) !important;
+            background-image: none !important;
         }
 
         /* ==========================================================================
-           1. COLLAPSIBLE SIDEBAR DESKTOP (#0F1B3D)
-           ========================================================================== */
+        1. FLOATING ROUNDED SIDEBAR DESKTOP (#0F1B3D) - IDENTIK DENGAN DASHBOARD
+        ========================================================================== */
         #sidebar.sidebar-mahasiswa {
+            position: fixed !important;
+            top: var(--outer-gap) !important;
+            left: var(--outer-gap) !important;
+            bottom: var(--outer-gap) !important;
+            height: calc(100vh - (var(--outer-gap) * 2)) !important;
             width: var(--sidebar-w) !important;
+            min-width: var(--sidebar-w) !important;
+            max-width: var(--sidebar-w) !important;
             background: var(--mhs-navy) !important;
-            border-right: 1px solid rgba(2, 132, 199, 0.25) !important;
-            transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            border: 1px solid rgba(56, 189, 248, 0.16) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 14px 36px -10px rgba(9, 17, 39, 0.35) !important;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        min-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
             overflow-x: hidden !important;
+            z-index: 1030;
         }
 
         .main-content {
-            margin-left: var(--sidebar-w) !important;
-            width: calc(100% - var(--sidebar-w)) !important;
+            margin-left: calc(var(--sidebar-w) + (var(--outer-gap) * 2)) !important;
+            width: calc(100% - (var(--sidebar-w) + (var(--outer-gap) * 2))) !important;
+            min-height: 100vh;
             padding: 0 !important;
-            transition: margin-left 0.36s cubic-bezier(0.22, 1, 0.36, 1), width 0.36s cubic-bezier(0.22, 1, 0.36, 1) !important;
+            transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
         }
 
         .sidebar-top-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 1.25rem 0.9rem 0.75rem 1.1rem;
+            padding: 1rem 0.9rem 0.9rem 1rem;
             gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            margin-bottom: 0.4rem;
         }
+
         .sidebar-brand-link {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
+            gap: 0.6rem;
             text-decoration: none;
             min-width: 0;
             background: none !important;
             -webkit-background-clip: border-box !important;
             background-clip: border-box !important;
         }
+
+        .sidebar-logo-box {
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar-logo-box:hover {
+            background: rgba(2, 132, 199, 0.35);
+            border-color: rgba(56, 189, 248, 0.75);
+            transform: scale(1.04);
+        }
+
         .sidebar-brand-text {
             color: #FFFFFF !important;
             -webkit-text-fill-color: #FFFFFF !important;
             font-weight: 800;
-            font-size: 1.08rem;
+            font-size: 0.98rem;
+            letter-spacing: -0.01em;
             white-space: nowrap;
         }
+
         .sidebar-brand-text span {
             color: var(--mhs-blue-light) !important;
             -webkit-text-fill-color: var(--mhs-blue-light) !important;
+            font-weight: 700;
+            font-size: 0.88rem;
         }
 
         .btn-sidebar-collapse {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            background: rgba(255, 255, 255, 0.06);
-            color: rgba(255, 255, 255, 0.85);
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.72);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -108,139 +161,296 @@
             flex-shrink: 0;
             transition: all 0.2s ease;
         }
+
         .btn-sidebar-collapse:hover {
-            background: rgba(2, 132, 199, 0.28);
+            background: rgba(2, 132, 199, 0.24);
             color: #FFFFFF;
-            border-color: var(--mhs-blue-light);
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+
+        .sidebar-section-label {
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+            padding: 0.7rem 0.85rem 0.35rem;
+            white-space: nowrap;
+        }
+
+        .sidebar-menu-item-wrap {
+            position: relative;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom {
+            display: flex !important;
+            align-items: center !important;
+            padding: 0.62rem 0.85rem !important;
+            margin-bottom: 0.2rem !important;
+            border-radius: 10px !important;
+            color: rgba(255, 255, 255, 0.74) !important;
+            font-size: 0.88rem !important;
+            font-weight: 500 !important;
+            text-decoration: none;
+            white-space: nowrap;
+            position: relative;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom i.menu-main-icon {
+            margin-right: 0.75rem !important;
+            flex-shrink: 0;
+            opacity: 0.88;
+            display: inline-flex !important;
+            visibility: visible !important;
+            font-size: 1.1rem !important;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom:hover {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: #FFFFFF !important;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom.active {
+            background: rgba(2, 132, 199, 0.14) !important;
+            color: #FFFFFF !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 7px;
+            bottom: 7px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background: var(--mhs-blue-light);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.75);
+        }
+
+        #sidebar.sidebar-mahasiswa .nav-link-custom.active i.menu-main-icon {
+            color: var(--mhs-blue-light) !important;
+            opacity: 1;
+        }
+
+        #sidebar.sidebar-mahasiswa .sidebar-sliding-sideline {
+            display: none !important;
+        }
+
+        .sidebar-count-pill {
+            padding: 0.12rem 0.45rem;
+            border-radius: 999px;
+            background: rgba(2, 132, 199, 0.18);
+            color: var(--mhs-blue-light);
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .sidebar-count-pill.orange {
+            background: rgba(217, 84, 30, 0.2);
+            color: #ff9f75;
+        }
+
+        .sidebar-mini-dot {
+            display: none;
+            position: absolute;
+            top: 6px;
+            right: 14px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--mhs-blue-light);
+        }
+
+        .sidebar-mini-dot.orange {
+            background: var(--mhs-orange-light);
+        }
+
+        .sidebar-menu .collapse .nav-link-custom {
+            padding: 0.48rem 0.75rem !important;
+            font-size: 0.83rem !important;
+            color: rgba(255, 255, 255, 0.68) !important;
+        }
+
+        [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
+            transform: rotate(180deg);
+        }
+
+        .transition-icon {
+            transition: transform 0.25s ease;
+            font-size: 0.75rem;
+            opacity: 0.7;
         }
 
         @media (min-width: 768px) {
             html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa {
                 width: var(--sidebar-w-mini) !important;
+                min-width: var(--sidebar-w-mini) !important;
+                max-width: var(--sidebar-w-mini) !important;
             }
+
             html.sidebar-is-collapsed .main-content {
-                margin-left: var(--sidebar-w-mini) !important;
-                width: calc(100% - var(--sidebar-w-mini)) !important;
+                margin-left: calc(var(--sidebar-w-mini) + (var(--outer-gap) * 2)) !important;
+                width: calc(100% - (var(--sidebar-w-mini) + (var(--outer-gap) * 2))) !important;
             }
+
             html.sidebar-is-collapsed .sidebar-top-row {
                 flex-direction: column;
-                padding: 1rem 0.5rem 0.6rem;
-                gap: 0.6rem;
+                justify-content: center;
+                align-items: center;
+                padding: 0.9rem 0.25rem 0.75rem;
+                gap: 0.55rem;
             }
+
             html.sidebar-is-collapsed .sidebar-brand-text,
             html.sidebar-is-collapsed .sidebar-hide-mini,
-            html.sidebar-is-collapsed .transition-icon {
+            html.sidebar-is-collapsed .sidebar-section-label,
+            html.sidebar-is-collapsed .sidebar-count-pill,
+            html.sidebar-is-collapsed .transition-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapse,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapse.show,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu .collapsing {
                 display: none !important;
             }
-            html.sidebar-is-collapsed .sidebar-avatar-img,
-            html.sidebar-is-collapsed .sidebar-avatar-initial {
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .sidebar-menu-item-wrap {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
                 width: 44px !important;
                 height: 44px !important;
-                font-size: 1rem !important;
+                min-width: 44px !important;
+                max-width: 44px !important;
+                padding: 0 !important;
+                margin: 0.25rem auto !important;
+                border-radius: 12px !important;
+                overflow: visible !important;
+                transform: none !important;
             }
-            html.sidebar-is-collapsed .nav-link-custom {
-                justify-content: center !important;
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom.active {
+                background: rgba(2, 132, 199, 0.28) !important;
+                box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45) !important;
+                width: 44px !important;
+                height: 44px !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom.active::before,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom::after {
+                display: none !important;
+                content: none !important;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom i.menu-main-icon,
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa .nav-link-custom .menu-main-icon {
+                margin: 0 !important;
+                padding: 0 !important;
+                font-size: 1.15rem !important;
+                line-height: 1 !important;
+                display: inline-flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+            }
+
+            html.sidebar-is-collapsed .sidebar-mini-dot {
+                display: block;
+                top: 4px;
+                right: 12px;
+                width: 7px;
+                height: 7px;
+            }
+
+            html.sidebar-is-collapsed #sidebar.sidebar-mahasiswa > .sidebar-inner > div:last-child {
+                display: flex;
+                justify-content: center;
                 padding-left: 0 !important;
                 padding-right: 0 !important;
             }
-            html.sidebar-is-collapsed .nav-link-custom i {
-                margin-right: 0 !important;
-            }
-            html.sidebar-is-collapsed .sidebar-menu .collapse {
-                padding-left: 0 !important;
-            }
-            html.sidebar-is-collapsed .sub-menu-link {
-                text-align: center;
-                font-size: 0.72rem !important;
-                padding: 0.45rem 0.2rem !important;
-            }
         }
-
-        #sidebar.sidebar-mahasiswa .nav-link-custom {
-            color: rgba(255, 255, 255, 0.78) !important;
-        }
-        #sidebar.sidebar-mahasiswa .nav-link-custom:hover {
-            background-color: rgba(2, 132, 199, 0.18) !important;
-            color: var(--mhs-white) !important;
-        }
-        #sidebar.sidebar-mahasiswa .nav-link-custom.active {
-            background: linear-gradient(90deg, rgba(2, 132, 199, 0.3) 0%, rgba(2, 132, 199, 0.05) 100%) !important;
-            color: var(--mhs-white) !important;
-            font-weight: 700 !important;
-        }
-        #sidebar.sidebar-mahasiswa .nav-link-custom.active i {
-            color: var(--mhs-blue-light) !important;
-        }
-        #sidebar.sidebar-mahasiswa .sidebar-sliding-sideline {
-            background: linear-gradient(180deg, var(--mhs-blue-light) 0%, var(--mhs-blue) 100%) !important;
-            box-shadow: 0 0 14px rgba(2, 132, 199, 0.95) !important;
-        }
-        .sidebar-menu .collapse .nav-link-custom {
-            color: rgba(255, 255, 255, 0.78) !important;
-            font-size: 0.88rem;
-        }
-        [data-bs-toggle="collapse"][aria-expanded="true"] .transition-icon {
-            transform: rotate(180deg);
-        }
-        .transition-icon { transition: transform 0.3s ease; }
 
         /* ==========================================================================
-           2. PERSISTENT TOPBAR
-           ========================================================================== */
+        2. PERSISTENT TOPBAR MEMBULAT
+        ========================================================================== */
         .mhs-topbar {
             position: sticky;
-            top: 0;
+            top: var(--outer-gap);
             z-index: 1020;
-            background: rgba(244, 247, 250, 0.88);
+            margin: var(--outer-gap) var(--outer-gap) 0 0;
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(15, 27, 61, 0.07);
-            padding: 0.85rem 1.75rem;
+            border: 1px solid var(--bento-border);
+            border-radius: 18px;
+            padding: 0.72rem 1.35rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
+            box-shadow: 0 6px 20px -8px rgba(15, 27, 61, 0.09);
         }
 
         .topbar-search-box {
             position: relative;
             width: 100%;
-            max-width: 340px;
+            max-width: 330px;
         }
+
         .topbar-search-input {
             width: 100%;
-            background: var(--mhs-white);
-            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
             border-radius: 999px;
-            padding: 0.52rem 3.2rem 0.52rem 2.45rem;
-            font-size: 0.85rem;
+            padding: 0.48rem 3.2rem 0.48rem 2.35rem;
+            font-size: 0.84rem;
             color: var(--mhs-navy);
             outline: none;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
+
         .topbar-search-input:focus {
+            background: var(--mhs-white);
             border-color: var(--mhs-blue);
             box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
         }
+
         .topbar-search-icon {
             position: absolute;
-            left: 0.9rem;
+            left: 0.85rem;
             top: 50%;
             transform: translateY(-50%);
             color: #64748b;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             pointer-events: none;
         }
+
         .topbar-kbd {
             position: absolute;
-            right: 0.65rem;
+            right: 0.6rem;
             top: 50%;
             transform: translateY(-50%);
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
+            background: var(--mhs-white);
+            border: 1px solid var(--bento-border);
             border-radius: 6px;
             padding: 1px 6px;
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 700;
             color: #64748b;
             pointer-events: none;
@@ -252,16 +462,18 @@
             left: 0;
             right: 0;
             background: var(--mhs-white);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--bento-border);
             border-radius: 16px;
             box-shadow: 0 12px 30px rgba(15, 27, 61, 0.12);
             padding: 0.45rem;
             display: none;
             z-index: 1050;
         }
+
         .topbar-search-results.show {
             display: block;
         }
+
         .search-result-item {
             display: flex;
             align-items: center;
@@ -273,6 +485,7 @@
             font-size: 0.84rem;
             font-weight: 600;
         }
+
         .search-result-item:hover {
             background: rgba(2, 132, 199, 0.1);
             color: var(--mhs-blue);
@@ -281,33 +494,35 @@
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.55rem;
         }
+
         .topbar-icon-btn {
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
-            background: var(--mhs-white);
-            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
             color: var(--mhs-navy);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            font-size: 1rem;
+            font-size: 0.95rem;
             cursor: pointer;
             position: relative;
             transition: all 0.2s ease;
         }
+
         .topbar-icon-btn:hover {
             border-color: var(--mhs-blue);
             color: var(--mhs-blue);
-            transform: translateY(-1px);
         }
+
         .topbar-dot-badge {
             position: absolute;
-            top: 7px;
-            right: 8px;
+            top: 6px;
+            right: 7px;
             width: 7px;
             height: 7px;
             border-radius: 50%;
@@ -318,55 +533,55 @@
         .topbar-profile-pill {
             display: flex;
             align-items: center;
-            gap: 0.65rem;
-            padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+            gap: 0.6rem;
+            padding: 0.25rem 0.7rem 0.25rem 0.3rem;
             border-radius: 999px;
-            background: var(--mhs-white);
-            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border: 1px solid var(--bento-border);
             text-decoration: none;
-            transition: border-color 0.2s ease;
         }
-        .topbar-profile-pill:hover {
-            border-color: var(--mhs-blue);
-        }
+
         .topbar-avatar {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             object-fit: cover;
         }
+
         .topbar-avatar-initial {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             background: linear-gradient(135deg, var(--mhs-navy), var(--mhs-blue));
             color: #FFFFFF;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             display: flex;
             align-items: center;
             justify-content: center;
         }
+
         .topbar-user-name {
-            font-size: 0.83rem;
+            font-size: 0.82rem;
             font-weight: 700;
             color: var(--mhs-navy);
             line-height: 1.15;
-            max-width: 150px;
+            max-width: 145px;
         }
+
         .topbar-user-sub {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             color: #64748b;
             line-height: 1.1;
         }
 
         .mhs-content-inner {
-            padding: 1.4rem 1.75rem 2.25rem;
+            padding: 1.25rem var(--outer-gap) 2rem 0;
         }
 
         /* ==========================================================================
-           3. MOBILE BOTTOM BAR PROFESIONAL (4 TAB SEJAJAR + BOTTOM SHEET)
-           ========================================================================== */
+        3. MOBILE BOTTOM BAR PROFESIONAL (4 TAB SEJAJAR + BOTTOM SHEET)
+        ========================================================================== */
         @media (min-width: 768px) {
             .mobile-bottom-nav,
             .mobile-sheet-backdrop,
@@ -376,32 +591,46 @@
         }
 
         @media (max-width: 767.98px) {
-            #sidebar.sidebar-mahasiswa { display: none !important; }
-            body { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important; }
+            #sidebar.sidebar-mahasiswa {
+                display: none !important;
+            }
+
+            body {
+                padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+            }
+
             .main-content {
                 margin-left: 0 !important;
                 width: 100% !important;
             }
+
             .mhs-topbar {
-                padding: 0.7rem 0.9rem;
+                margin: 0.6rem 0.85rem 0;
+                padding: 0.65rem 0.85rem;
             }
+
             .topbar-search-box {
-                max-width: 195px;
+                max-width: 190px;
             }
+
             .topbar-kbd,
             .topbar-user-info {
                 display: none !important;
             }
+
             .topbar-profile-pill {
                 padding: 0.2rem;
             }
+
             .mhs-content-inner {
-                padding: 1rem 0.9rem 1.5rem;
+                padding: 0.9rem 0.85rem 1.5rem;
             }
 
             .mobile-bottom-nav {
                 position: fixed;
-                left: 0; right: 0; bottom: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
                 height: calc(66px + env(safe-area-inset-bottom, 0px));
                 padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
                 background: rgba(15, 27, 61, 0.96);
@@ -414,6 +643,7 @@
                 align-items: center;
                 z-index: 1045;
             }
+
             .m-tab-item {
                 position: relative;
                 display: flex;
@@ -432,6 +662,7 @@
                 cursor: pointer;
                 -webkit-tap-highlight-color: transparent;
             }
+
             .m-tab-icon-wrap {
                 display: flex;
                 align-items: center;
@@ -441,83 +672,171 @@
                 border-radius: 999px;
                 transition: background-color 0.25s ease, color 0.25s ease;
             }
-            .m-tab-item i { font-size: 1.2rem; line-height: 1; }
+
+            .m-tab-item i {
+                font-size: 1.2rem;
+                line-height: 1;
+            }
+
             .m-tab-avatar {
-                width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                object-fit: cover;
                 border: 1.5px solid rgba(255, 255, 255, 0.55);
             }
+
             .m-tab-avatar-initial {
-                width: 22px; height: 22px; border-radius: 50%;
-                background: var(--mhs-blue); color: #FFFFFF;
-                font-size: 0.68rem; font-weight: 700;
-                display: flex; align-items: center; justify-content: center;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                background: var(--mhs-blue);
+                color: #FFFFFF;
+                font-size: 0.68rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
-            .m-tab-item.active { color: #FFFFFF; font-weight: 700; }
+
+            .m-tab-item.active {
+                color: #FFFFFF;
+                font-weight: 700;
+            }
+
             .m-tab-item.active .m-tab-icon-wrap {
                 background: rgba(2, 132, 199, 0.28);
                 color: var(--mhs-blue-light);
                 box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
             }
+
             .m-tab-indicator {
-                position: absolute; top: 0; left: 0; width: 28px; height: 3px;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 28px;
+                height: 3px;
                 border-radius: 0 0 4px 4px;
                 background: linear-gradient(90deg, var(--mhs-blue-light), var(--mhs-blue));
                 box-shadow: 0 2px 10px rgba(56, 189, 248, 0.85);
                 transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
                 pointer-events: none;
             }
+
             .mobile-sheet-backdrop {
-                position: fixed; inset: 0;
+                position: fixed;
+                inset: 0;
                 background: rgba(9, 17, 39, 0.55);
                 backdrop-filter: blur(3px);
-                opacity: 0; visibility: hidden;
+                opacity: 0;
+                visibility: hidden;
                 transition: opacity 0.25s ease, visibility 0.25s ease;
                 z-index: 1042;
             }
-            .mobile-sheet-backdrop.show { opacity: 1; visibility: visible; }
+
+            .mobile-sheet-backdrop.show {
+                opacity: 1;
+                visibility: visible;
+            }
+
             .mobile-bottom-sheet {
-                position: fixed; left: 0; right: 0;
+                position: fixed;
+                left: 0;
+                right: 0;
                 bottom: calc(66px + env(safe-area-inset-bottom, 0px));
                 background: var(--mhs-white);
-                border-top-left-radius: 22px; border-top-right-radius: 22px;
+                border-top-left-radius: 22px;
+                border-top-right-radius: 22px;
                 padding: 10px 16px 18px;
                 box-shadow: 0 -10px 35px rgba(15, 27, 61, 0.22);
                 transform: translateY(105%);
                 transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
                 z-index: 1044;
             }
-            .mobile-bottom-sheet.show { transform: translateY(0); }
-            [data-bs-theme="dark"] .mobile-bottom-sheet { background: var(--mhs-navy); }
-            .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: #cbd5e1; margin: 0 auto 12px; }
+
+            .mobile-bottom-sheet.show {
+                transform: translateY(0);
+            }
+
+            [data-bs-theme="dark"] .mobile-bottom-sheet {
+                background: var(--mhs-navy);
+            }
+
+            .sheet-handle {
+                width: 38px;
+                height: 4px;
+                border-radius: 99px;
+                background: var(--bento-border);
+                margin: 0 auto 12px;
+            }
+
             .sheet-title {
-                font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
-                letter-spacing: 0.6px; color: #64748b; padding: 0 6px 10px;
-                border-bottom: 1px solid rgba(15, 27, 61, 0.08); margin-bottom: 10px;
+                font-size: 0.8rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+                color: #64748b;
+                padding: 0 6px 10px;
+                border-bottom: 1px solid rgba(15, 27, 61, 0.08);
+                margin-bottom: 10px;
             }
+
             .sheet-link {
-                display: flex; align-items: center; justify-content: space-between;
-                width: 100%; padding: 12px; border-radius: 12px; text-decoration: none;
-                background: transparent; border: none; color: var(--mhs-navy);
-                font-weight: 600; font-size: 0.92rem; margin-bottom: 4px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                padding: 12px;
+                border-radius: 12px;
+                text-decoration: none;
+                background: transparent;
+                border: none;
+                color: var(--mhs-navy);
+                font-weight: 600;
+                font-size: 0.92rem;
+                margin-bottom: 4px;
             }
+
             .sheet-link.active-sheet-item {
                 background: rgba(2, 132, 199, 0.12);
                 color: var(--mhs-blue);
             }
-            [data-bs-theme="dark"] .sheet-link { color: #FFFFFF; }
-            .sheet-link-left { display: flex; align-items: center; gap: 12px; }
-            .sheet-icon-badge {
-                width: 36px; height: 36px; border-radius: 10px;
-                background: rgba(2, 132, 199, 0.12); color: var(--mhs-blue);
-                display: flex; align-items: center; justify-content: center;
+
+            [data-bs-theme="dark"] .sheet-link {
+                color: #FFFFFF;
             }
-            .sheet-icon-badge.orange { background: rgba(217, 84, 30, 0.12); color: var(--mhs-orange); }
-            .sheet-icon-badge.danger { background: rgba(220, 38, 38, 0.12); color: #ef4444; }
+
+            .sheet-link-left {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .sheet-icon-badge {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: rgba(2, 132, 199, 0.12);
+                color: var(--mhs-blue);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sheet-icon-badge.orange {
+                background: rgba(217, 84, 30, 0.12);
+                color: var(--mhs-orange);
+            }
+
+            .sheet-icon-badge.danger {
+                background: rgba(220, 38, 38, 0.12);
+                color: #ef4444;
+            }
         }
 
         /* ==========================================================================
-           4. BENTO HEADER, METRIK, FORMULIR & TABEL LOGBOOK
-           ========================================================================== */
+        4. BENTO HEADER, METRIK, FORMULIR & TABEL LOGBOOK
+        ========================================================================== */
         .bento-header-title {
             font-size: 1.9rem;
             font-weight: 800;
@@ -525,41 +844,61 @@
             color: var(--mhs-navy);
             line-height: 1.15;
         }
+
         .bento-header-sub {
             color: #64748b;
-            font-size: 0.94rem;
+            font-size: 0.92rem;
         }
+
         .bento-pill-tag {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-            border: 1px solid rgba(2, 132, 199, 0.3); background: rgba(2, 132, 199, 0.12); color: var(--mhs-blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            border: 1px solid rgba(2, 132, 199, 0.3);
+            background: rgba(2, 132, 199, 0.12);
+            color: var(--mhs-blue);
         }
+
         .bento-pill-tag.orange {
-            border-color: rgba(217, 84, 30, 0.35); background: rgba(217, 84, 30, 0.12); color: var(--mhs-orange);
+            border-color: rgba(217, 84, 30, 0.35);
+            background: rgba(217, 84, 30, 0.12);
+            color: var(--mhs-orange);
         }
 
         .card-modern-v2 {
             background: var(--mhs-white);
             border-radius: 22px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 4px 20px -4px rgba(15, 27, 61, 0.04);
+            border: 1px solid var(--bento-border);
+            box-shadow:
+                0 1px 2px rgba(15, 27, 61, 0.04),
+                0 8px 20px -6px rgba(15, 27, 61, 0.08);
             overflow: hidden;
         }
 
         .metric-mini-card {
             background: var(--mhs-white);
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--bento-border);
             border-radius: 22px;
             padding: 1.25rem 1.35rem;
             display: flex;
             align-items: center;
             gap: 1rem;
-            box-shadow: 0 4px 20px -4px rgba(15, 27, 61, 0.04);
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            box-shadow:
+                0 1px 2px rgba(15, 27, 61, 0.04),
+                0 8px 20px -6px rgba(15, 27, 61, 0.08);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
         }
+
         .metric-mini-card:hover {
             transform: translateY(-2px);
-            border-color: rgba(2, 132, 199, 0.35);
+            border-color: rgba(2, 132, 199, 0.55);
+            box-shadow:
+                0 4px 10px rgba(15, 27, 61, 0.06),
+                0 14px 26px -8px rgba(15, 27, 61, 0.12);
         }
 
         .metric-icon-box {
@@ -573,11 +912,29 @@
             flex-shrink: 0;
         }
 
-        .icon-box-blue { background-color: rgba(2, 132, 199, 0.12); color: var(--mhs-blue); }
-        .icon-box-green { background-color: rgba(22, 163, 74, 0.12); color: var(--mhs-green); }
-        .icon-box-orange { background-color: rgba(217, 84, 30, 0.12); color: var(--mhs-orange); }
-        .icon-box-navy { background-color: rgba(15, 27, 61, 0.08); color: var(--mhs-navy); }
-        .text-orange-accent { color: var(--mhs-orange) !important; }
+        .icon-box-blue {
+            background-color: rgba(2, 132, 199, 0.12);
+            color: var(--mhs-blue);
+        }
+
+        .icon-box-green {
+            background-color: rgba(22, 163, 74, 0.12);
+            color: var(--mhs-green);
+        }
+
+        .icon-box-orange {
+            background-color: rgba(217, 84, 30, 0.12);
+            color: var(--mhs-orange);
+        }
+
+        .icon-box-navy {
+            background-color: rgba(15, 27, 61, 0.08);
+            color: var(--mhs-navy);
+        }
+
+        .text-orange-accent {
+            color: var(--mhs-orange) !important;
+        }
 
         .badge-pdf-red {
             background: rgba(220, 38, 38, 0.11);
@@ -585,6 +942,7 @@
             border: 1px solid rgba(220, 38, 38, 0.28);
             transition: all 0.2s ease;
         }
+
         .badge-pdf-red:hover {
             background: var(--mhs-red);
             color: #ffffff;
@@ -609,17 +967,23 @@
             font-size: 0.78rem;
             text-transform: uppercase;
             letter-spacing: 0.4px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--bento-border);
             padding-top: 0.85rem;
             padding-bottom: 0.85rem;
         }
+
         .table-custom-logbook tbody tr:hover {
             background-color: rgba(2, 132, 199, 0.04);
         }
 
         .page h1, .page h2, .page h3, .page h4, .page h5, .page h6,
-        .page .text-dark { color: var(--mhs-navy) !important; }
-        .page .text-primary { color: var(--mhs-blue) !important; }
+        .page .text-dark {
+            color: var(--mhs-navy) !important;
+        }
+
+        .page .text-primary {
+            color: var(--mhs-blue) !important;
+        }
 
         .page .btn-save-green {
             background: var(--mhs-green) !important;
@@ -628,6 +992,7 @@
             box-shadow: 0 4px 14px rgba(22, 163, 74, 0.32) !important;
             transition: all 0.2s ease;
         }
+
         .page .btn-save-green:hover {
             background: var(--mhs-green-hover) !important;
             border-color: var(--mhs-green-hover) !important;
@@ -641,26 +1006,30 @@
         }
 
         /* ==========================================================================
-           5. DARK MODE
-           ========================================================================== */
+        5. DARK MODE (TANPA DOT GRID)
+        ========================================================================== */
         [data-bs-theme="dark"] body,
         [data-bs-theme="dark"] .main-content,
         [data-bs-theme="dark"] .page {
             background-color: #091127 !important;
+            background-image: none !important;
             color: var(--mhs-white) !important;
         }
+
         [data-bs-theme="dark"] .mhs-topbar {
-            background: rgba(9, 17, 39, 0.85);
-            border-bottom-color: rgba(56, 189, 248, 0.15);
+            background: rgba(15, 27, 61, 0.88);
+            border-color: rgba(56, 189, 248, 0.18);
         }
+
         [data-bs-theme="dark"] .topbar-search-input,
         [data-bs-theme="dark"] .topbar-icon-btn,
         [data-bs-theme="dark"] .topbar-profile-pill,
         [data-bs-theme="dark"] .topbar-search-results {
-            background: var(--mhs-navy) !important;
-            border-color: rgba(56, 189, 248, 0.25) !important;
+            background: #091127 !important;
+            border-color: rgba(56, 189, 248, 0.24) !important;
             color: #FFFFFF !important;
         }
+
         [data-bs-theme="dark"] .topbar-user-name,
         [data-bs-theme="dark"] .search-result-item,
         [data-bs-theme="dark"] .bento-header-title,
@@ -670,67 +1039,104 @@
         [data-bs-theme="dark"] .page h4,
         [data-bs-theme="dark"] .page h5,
         [data-bs-theme="dark"] .page h6,
-        [data-bs-theme="dark"] .page .text-dark { color: var(--mhs-white) !important; }
+        [data-bs-theme="dark"] .page .text-dark {
+            color: var(--mhs-white) !important;
+        }
+
         [data-bs-theme="dark"] .topbar-user-sub,
         [data-bs-theme="dark"] .topbar-search-icon,
         [data-bs-theme="dark"] .bento-header-sub,
         [data-bs-theme="dark"] .text-muted,
-        [data-bs-theme="dark"] .text-secondary { color: rgba(255, 255, 255, 0.72) !important; }
+        [data-bs-theme="dark"] .text-secondary {
+            color: rgba(255, 255, 255, 0.72) !important;
+        }
+
         [data-bs-theme="dark"] .topbar-kbd {
-            background: #091127;
+            background: #0F1B3D;
             border-color: rgba(255, 255, 255, 0.18);
             color: rgba(255, 255, 255, 0.7);
         }
+
         [data-bs-theme="dark"] .card-modern-v2,
         [data-bs-theme="dark"] .metric-mini-card {
             background-color: var(--mhs-navy) !important;
             border-color: rgba(2, 132, 199, 0.25) !important;
         }
+
         [data-bs-theme="dark"] .table-custom-logbook thead th {
             background-color: #091127 !important;
             color: var(--mhs-blue-light) !important;
             border-bottom-color: rgba(2, 132, 199, 0.25) !important;
         }
+
         [data-bs-theme="dark"] .table-custom-logbook tbody tr:hover {
             background-color: rgba(2, 132, 199, 0.12) !important;
         }
-        [data-bs-theme="dark"] .page .text-primary { color: var(--mhs-blue-light) !important; }
-        [data-bs-theme="dark"] .text-orange-accent { color: var(--mhs-orange-light) !important; }
-        [data-bs-theme="dark"] .icon-box-blue { background-color: rgba(2, 132, 199, 0.22) !important; color: var(--mhs-blue-light) !important; }
-        [data-bs-theme="dark"] .icon-box-green { background-color: rgba(22, 163, 74, 0.22) !important; color: var(--mhs-green-light) !important; }
-        [data-bs-theme="dark"] .icon-box-orange { background-color: rgba(217, 84, 30, 0.22) !important; color: var(--mhs-orange-light) !important; }
+
+        [data-bs-theme="dark"] .page .text-primary {
+            color: var(--mhs-blue-light) !important;
+        }
+
+        [data-bs-theme="dark"] .text-orange-accent {
+            color: var(--mhs-orange-light) !important;
+        }
+
+        [data-bs-theme="dark"] .icon-box-blue {
+            background-color: rgba(2, 132, 199, 0.22) !important;
+            color: var(--mhs-blue-light) !important;
+        }
+
+        [data-bs-theme="dark"] .icon-box-green {
+            background-color: rgba(22, 163, 74, 0.22) !important;
+            color: var(--mhs-green-light) !important;
+        }
+
+        [data-bs-theme="dark"] .icon-box-orange {
+            background-color: rgba(217, 84, 30, 0.22) !important;
+            color: var(--mhs-orange-light) !important;
+        }
+
         [data-bs-theme="dark"] .badge-pdf-red {
             background: rgba(220, 38, 38, 0.22) !important;
             color: var(--mhs-red-light) !important;
             border-color: rgba(248, 113, 113, 0.35) !important;
         }
+
         [data-bs-theme="dark"] .badge-approved-green {
             background: rgba(22, 163, 74, 0.22) !important;
             color: var(--mhs-green-light) !important;
             border-color: rgba(74, 222, 128, 0.35) !important;
         }
+
         [data-bs-theme="dark"] .badge-pending-orange {
             background: rgba(217, 84, 30, 0.22) !important;
             color: var(--mhs-orange-light) !important;
             border-color: rgba(255, 140, 90, 0.35) !important;
         }
-        [data-bs-theme="dark"] .border-bottom { border-bottom-color: rgba(255, 255, 255, 0.1) !important; }
+
+        [data-bs-theme="dark"] .border-bottom {
+            border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+        }
+
         [data-bs-theme="dark"] .table {
             --bs-table-bg: transparent;
             --bs-table-color: var(--mhs-white);
             --bs-table-border-color: rgba(255, 255, 255, 0.1);
         }
+
         [data-bs-theme="dark"] .form-control,
         [data-bs-theme="dark"] .form-select {
             background-color: #091127 !important;
             color: var(--mhs-white) !important;
             border-color: rgba(2, 132, 199, 0.3) !important;
         }
+
         [data-bs-theme="dark"] .form-control:focus,
         [data-bs-theme="dark"] .form-select:focus {
             background-color: #13234d !important;
             border-color: var(--mhs-blue-light) !important;
         }
+
         [data-bs-theme="dark"] .form-control::file-selector-button {
             background-color: #15285b !important;
             color: var(--mhs-white) !important;
@@ -739,74 +1145,11 @@
     </style>
 </head>
 <body>
-    <!-- 1. COLLAPSIBLE SIDEBAR DESKTOP -->
-    <div id="sidebar" class="sidebar sidebar-mahasiswa shadow-sm vh-100 d-flex flex-column">
-        <div class="sidebar-inner d-flex flex-column h-100">
-            <div class="flex-shrink-0">
-                <div class="sidebar-top-row">
-                    <a href="/dashboard/mahasiswa" class="sidebar-brand-link">
-                        <div class="rounded p-1 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background-color: #0F1B3D; border: 1px solid rgba(2, 132, 199, 0.55);">
-                            <img src="/static/img/logo_sikap.png" alt="Logo SIKAP" style="width: 130%; height: 130%; object-fit: cover; object-position: center top;">
-                        </div>
-                        <span class="sidebar-brand-text">SIKAP <span>Mahasiswa</span></span>
-                    </a>
-                    <button type="button" class="btn-sidebar-collapse" id="sidebarCollapseBtn" title="Perkecil / Perbesar Sidebar">
-                        <i class="bi bi-layout-sidebar-inset"></i>
-                    </button>
-                </div>
-            </div>
+    {% set approved_count = logbook|selectattr('status_acc', 'equalto', 'approved')|list|length if logbook else 0 %}
+    {% set pending_count = logbook|selectattr('status_acc', 'equalto', 'pending')|list|length if logbook else (logbook|length - approved_count if logbook else 0) %}
 
-            <div class="flex-grow-1 overflow-y-auto pb-2" style="scrollbar-width: none;">
-                <nav class="sidebar-menu px-2">
-                    <a href="/dashboard/mahasiswa" class="nav-link-custom mb-1 rounded-3">
-                        <i class="bi bi-grid-1x2-fill me-3 fs-5"></i> <span class="sidebar-hide-mini">Dashboard</span>
-                    </a>
-
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuKerjaPraktek" role="button" aria-expanded="true" aria-controls="menuKerjaPraktek">
-                            <span class="d-flex align-items-center"><i class="bi bi-briefcase-fill me-3 fs-5"></i> <span class="sidebar-hide-mini">Kerja Praktik</span></span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse show ps-4 mt-1" id="menuKerjaPraktek">
-                            <a href="/mahasiswa/pengajuan" class="nav-link-custom sub-menu-link mb-1 rounded-3 py-2 fs-7 d-block">
-                                Pengajuan KP
-                            </a>
-                            <a href="/mahasiswa/logbook" class="nav-link-custom sub-menu-link active mb-1 rounded-3 py-2 fs-7 d-block">
-                                Logbook KP
-                            </a>
-                            <a href="/mahasiswa/sidang" class="nav-link-custom sub-menu-link rounded-3 py-2 fs-7 d-block">
-                                Daftar Sidang KP
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="mb-1">
-                        <a class="nav-link-custom d-flex align-items-center justify-content-between rounded-3 text-decoration-none" data-bs-toggle="collapse" href="#menuTugasAkhir" role="button" aria-expanded="false" aria-controls="menuTugasAkhir">
-                            <span class="d-flex align-items-center"><i class="bi bi-journal-richtext me-3 fs-5"></i> <span class="sidebar-hide-mini">Tugas Akhir</span></span>
-                            <i class="bi bi-chevron-down small transition-icon"></i>
-                        </a>
-                        <div class="collapse ps-4 mt-1" id="menuTugasAkhir">
-                            <a href="/mahasiswa/ta/pengajuan" class="nav-link-custom sub-menu-link mb-1 rounded-3 py-2 fs-7 d-block">
-                                Pengajuan TA
-                            </a>
-                            <a href="/mahasiswa/ta/logbook" class="nav-link-custom sub-menu-link rounded-3 py-2 fs-7 d-block">
-                                Logbook TA
-                            </a>
-                        </div>
-                    </div>
-                </nav>
-            </div>
-
-            <div class="flex-shrink-0 px-2 pb-3 pt-2 mt-auto border-top border-light border-opacity-10">
-                <a href="/profil" class="nav-link-custom mb-1 rounded-3">
-                    <i class="bi bi-person-gear me-3 fs-5"></i> <span class="sidebar-hide-mini">Profil Saya</span>
-                </a>
-                <a href="/logout" class="nav-link-custom text-danger rounded-3 m-0 w-100 d-flex align-items-center">
-                    <i class="bi bi-box-arrow-right me-3 fs-5"></i> <span class="sidebar-hide-mini">Logout</span>
-                </a>
-            </div>
-        </div>
-    </div>
+    <!-- 1. FLOATING ROUNDED SIDEBAR DESKTOP -->
+    {% include '_sidebar_mahasiswa.html' %}
 
     <!-- MOBILE BOTTOM NAVIGATION BAR & BOTTOM SHEETS -->
     <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop"></div>
@@ -885,19 +1228,12 @@
             <!-- BENTO HEADER -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="bento-pill-tag"><i class="bi bi-journal-check"></i> Bimbingan Berkala</span>
-                        <span class="bento-pill-tag orange">Tahap 2 • Min. 6x ACC</span>
-                    </div>
                     <h1 class="bento-header-title mb-1">Logbook Bimbingan KP</h1>
                     <p class="bento-header-sub mb-0">Catat histori bimbingan secara rutin dan unggah draf laporan kemajuan Anda.</p>
                 </div>
             </div>
 
             {% include '_flash.html' %}
-
-            {% set approved_count = logbook|selectattr('status_acc', 'equalto', 'approved')|list|length if logbook else 0 %}
-            {% set pending_count = logbook|selectattr('status_acc', 'equalto', 'pending')|list|length if logbook else (logbook|length - approved_count if logbook else 0) %}
 
             <!-- 3 KARTU RINGKASAN METRIK -->
             <div class="row g-3 mb-4">
@@ -950,7 +1286,6 @@
                                     <small class="text-muted">Formulir entry histori kegiatan KP</small>
                                 </div>
                             </div>
-                            <span class="badge rounded-pill icon-box-orange px-2.5 py-1.5 fw-semibold d-none d-sm-inline-block">Baru</span>
                         </div>
 
                         <form action="/mahasiswa/logbook" method="POST" enctype="multipart/form-data">
@@ -960,7 +1295,7 @@
                             </div>
 
                             <div class="mb-3">
-                                <label class="form-label small fw-semibold text-secondary">Upload Draf Progress <span class="text-orange-accent">(.PDF opsional)</span></label>
+                                <label class="form-label small fw-semibold text-secondary">Upload Draf Progress <span>(.PDF opsional)</span></label>
                                 <input type="file" name="file_progress" class="form-control" accept=".pdf">
                             </div>
 
@@ -1055,151 +1390,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const htmlEl = document.documentElement;
-
-        // 1. COLLAPSIBLE SIDEBAR
-        const sidebarEl = document.getElementById('sidebar');
-        const collapseBtn = document.getElementById('sidebarCollapseBtn');
-        if (collapseBtn && sidebarEl) {
-            collapseBtn.addEventListener('click', () => {
-                const startW = sidebarEl.getBoundingClientRect().width;
-                htmlEl.classList.toggle('sidebar-is-collapsed');
-                const isCollapsed = htmlEl.classList.contains('sidebar-is-collapsed');
-                localStorage.setItem('mhsSidebarCollapsed', isCollapsed ? 'true' : 'false');
-                const endW = sidebarEl.getBoundingClientRect().width;
-                sidebarEl.animate(
-                    [{ width: startW + 'px' }, { width: endW + 'px' }],
-                    { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-                );
-            });
-        }
-
-        // 2. THEME TOGGLE
-        const themeToggleBtn = document.getElementById('themeToggle');
-        const themeIcon = document.getElementById('themeIcon');
-        const mobileThemeBtn = document.getElementById('mobileThemeToggle');
-        const mobileThemeIcon = document.getElementById('mobileThemeIcon');
-        const mobileThemeText = document.getElementById('mobileThemeText');
-
-        function updateThemeUI(theme) {
-            if (theme === 'dark') {
-                if (themeIcon) themeIcon.className = 'bi bi-sun-fill text-warning';
-                if (mobileThemeIcon) mobileThemeIcon.className = 'bi bi-sun-fill';
-                if (mobileThemeText) mobileThemeText.textContent = 'Ganti ke Light Mode';
-            } else {
-                if (themeIcon) themeIcon.className = 'bi bi-moon-fill';
-                if (mobileThemeIcon) mobileThemeIcon.className = 'bi bi-moon-stars-fill';
-                if (mobileThemeText) mobileThemeText.textContent = 'Aktifkan Dark Mode';
-            }
-        }
-
-        function toggleTheme() {
-            const nextTheme = htmlEl.getAttribute('data-bs-theme') === 'light' ? 'dark' : 'light';
-            htmlEl.setAttribute('data-bs-theme', nextTheme);
-            localStorage.setItem('theme', nextTheme);
-            updateThemeUI(nextTheme);
-        }
-
-        updateThemeUI(htmlEl.getAttribute('data-bs-theme'));
-        if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
-        if (mobileThemeBtn) mobileThemeBtn.addEventListener('click', toggleTheme);
-
-        // 3. PENCARIAN CEPAT TOPBAR (Ctrl + K)
-        const quickMenus = [
-            { label: 'Dashboard Beranda', url: '/dashboard/mahasiswa', tag: 'Utama' },
-            { label: 'Pengajuan Pembimbing KP', url: '/mahasiswa/pengajuan', tag: 'KP' },
-            { label: 'Logbook Bimbingan KP', url: '/mahasiswa/logbook', tag: 'KP' },
-            { label: 'Pendaftaran Sidang KP', url: '/mahasiswa/sidang', tag: 'KP' },
-            { label: 'Pengajuan Tugas Akhir (TA)', url: '/mahasiswa/ta/pengajuan', tag: 'TA' },
-            { label: 'Logbook Bimbingan TA', url: '/mahasiswa/ta/logbook', tag: 'TA' },
-            { label: 'Profil & Pengaturan Akun', url: '/profil', tag: 'Akun' }
-        ];
-        const searchInput = document.getElementById('topbarQuickSearch');
-        const searchResults = document.getElementById('topbarSearchResults');
-
-        function renderQuickResults(keyword) {
-            if (!searchResults) return;
-            const q = keyword.trim().toLowerCase();
-            const filtered = quickMenus.filter(m => m.label.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q));
-            searchResults.innerHTML = filtered.length === 0
-                ? '<div class="px-3 py-2 small text-muted">Menu tidak ditemukan</div>'
-                : filtered.map(m => `<a href="${m.url}" class="search-result-item"><span>${m.label}</span><span class="badge bg-primary bg-opacity-10 text-primary">${m.tag}</span></a>`).join('');
-            searchResults.classList.add('show');
-        }
-
-        if (searchInput) {
-            searchInput.addEventListener('focus', () => renderQuickResults(searchInput.value));
-            searchInput.addEventListener('input', () => renderQuickResults(searchInput.value));
-            document.addEventListener('click', (e) => {
-                if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) searchResults.classList.remove('show');
-            });
-            document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); searchInput.focus(); }
-            });
-        }
-
-        // 4. MOBILE BOTTOM BAR & BOTTOM SHEET
-        const bottomNav = document.getElementById('mobileBottomNav');
-        const indicator = document.getElementById('mTabIndicator');
-        const backdrop = document.getElementById('mobileSheetBackdrop');
-        const sheets = document.querySelectorAll('.mobile-bottom-sheet');
-        const tabItems = bottomNav ? bottomNav.querySelectorAll('.m-tab-item') : [];
-
-        function getDefaultTab() {
-            const path = window.location.pathname;
-            if (path.includes('/mahasiswa/ta')) return bottomNav.querySelector('[data-tab="ta"]');
-            if (path.includes('/mahasiswa/')) return bottomNav.querySelector('[data-tab="kp"]');
-            if (path.includes('/profil')) return bottomNav.querySelector('[data-tab="akun"]');
-            return bottomNav.querySelector('[data-tab="beranda"]');
-        }
-
-        function moveIndicator(tabEl, instant = false) {
-            if (!tabEl || !indicator || !bottomNav) return;
-            const navRect = bottomNav.getBoundingClientRect();
-            const tabRect = tabEl.getBoundingClientRect();
-            if (tabRect.width === 0) return;
-            const left = (tabRect.left - navRect.left) + (tabRect.width - 28) / 2;
-            if (instant) indicator.style.transition = 'none';
-            indicator.style.transform = `translateX(${left}px)`;
-            if (instant) { indicator.offsetHeight; indicator.style.transition = ''; }
-        }
-
-        function setActiveTab(tabEl, instant = false) {
-            tabItems.forEach(t => t.classList.remove('active'));
-            if (tabEl) { tabEl.classList.add('active'); moveIndicator(tabEl, instant); }
-        }
-
-        function closeAllSheets(restoreDefault = true) {
-            sheets.forEach(s => s.classList.remove('show'));
-            if (backdrop) backdrop.classList.remove('show');
-            if (restoreDefault) setActiveTab(getDefaultTab(), false);
-        }
-
-        tabItems.forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                const targetSheetId = tab.getAttribute('data-sheet');
-                if (!targetSheetId) { closeAllSheets(false); setActiveTab(tab, false); return; }
-                e.preventDefault();
-                const targetSheet = document.getElementById(targetSheetId);
-                const isOpen = targetSheet && targetSheet.classList.contains('show');
-                closeAllSheets(false);
-                if (!isOpen && targetSheet) {
-                    targetSheet.classList.add('show');
-                    if (backdrop) backdrop.classList.add('show');
-                    setActiveTab(tab, false);
-                } else { setActiveTab(getDefaultTab(), false); }
-            });
-        });
-
-        if (backdrop) backdrop.addEventListener('click', () => closeAllSheets(true));
-        setActiveTab(getDefaultTab(), true);
-        window.addEventListener('resize', () => {
-            const active = bottomNav ? bottomNav.querySelector('.m-tab-item.active') : null;
-            moveIndicator(active || getDefaultTab(), true);
-        });
-    });
-    </script>
+    <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
 </body>
 </html>
