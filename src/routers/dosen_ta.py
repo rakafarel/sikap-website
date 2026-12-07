@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, Form
 from fastapi.responses import RedirectResponse
 
-from core.database import get_db_connection, ensure_ta_schedule_columns
+from core.database import get_db_connection, ensure_ta_schedule_columns, kirim_notifikasi
 from core.templates import templates, flash
 from utils.security import require_role
 from utils.akademik import sinkronisasi_status_ta, konversi_nilai_huruf
@@ -63,6 +63,7 @@ async def dosen_ta_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str
         return RedirectResponse(url='/dosen/ta', status_code=303)
 
     dosen_id = request.session['user_id']
+    nama_dosen = request.session.get('nama') or 'Dosen Pembimbing'
     conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
@@ -97,7 +98,6 @@ async def dosen_ta_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str
                     (dosen_id,)
                 )
 
-                # Cek apakah seluruh pembimbing yang diajukan sudah menyetujui
                 cursor.execute("SELECT * FROM pengajuan_ta WHERE id_pengajuan = %s", (id_pengajuan,))
                 updated_ta = cursor.fetchone()
                 p1_ok = (updated_ta['status_p1'] == 'accepted')
@@ -108,6 +108,23 @@ async def dosen_ta_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str
                         SET status_final = 'accepted', status_ta = 'bimbingan_proposal'
                         WHERE id_pengajuan = %s
                     """, (id_pengajuan,))
+                    kirim_notifikasi(
+                        cursor,
+                        ta['id_mahasiswa'],
+                        "Pengajuan Pembimbing TA Aktif",
+                        "Seluruh dosen pembimbing TA telah menyetujui pengajuan Anda. Bimbingan proposal kini terbuka.",
+                        kategori="acc",
+                        link="/mahasiswa/ta/logbook"
+                    )
+                else:
+                    kirim_notifikasi(
+                        cursor,
+                        ta['id_mahasiswa'],
+                        "Persetujuan Pembimbing TA",
+                        f"{nama_dosen} menyetujui pengajuan pembimbing TA Anda.",
+                        kategori="info",
+                        link="/mahasiswa/ta/pengajuan"
+                    )
                 conn.commit()
                 flash(request, "Pengajuan pembimbing Tugas Akhir berhasil disetujui.", "success")
             else:
@@ -123,6 +140,14 @@ async def dosen_ta_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str
                         SET status_p2 = 'rejected', status_final = 'rejected', status_ta = 'ditolak'
                         WHERE id_pengajuan = %s
                     """, (id_pengajuan,))
+                kirim_notifikasi(
+                    cursor,
+                    ta['id_mahasiswa'],
+                    "Pengajuan Pembimbing TA Ditolak",
+                    f"{nama_dosen} menolak pengajuan pembimbing Tugas Akhir Anda.",
+                    kategori="revisi",
+                    link="/mahasiswa/ta/pengajuan"
+                )
                 conn.commit()
                 flash(request, "Pengajuan pembimbing Tugas Akhir telah ditolak.", "info")
     except Exception as e:
@@ -145,6 +170,7 @@ async def dosen_ta_acc_tahap(
         return guard
 
     dosen_id = request.session['user_id']
+    nama_dosen = request.session.get('nama') or 'Dosen Pembimbing'
     conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
@@ -170,6 +196,14 @@ async def dosen_ta_acc_tahap(
 
             cursor.execute(f"UPDATE pengajuan_ta SET {col} = 1 WHERE id_pengajuan = %s", (id_pengajuan,))
             sinkronisasi_status_ta(cursor, id_pengajuan)
+            kirim_notifikasi(
+                cursor,
+                ta['id_mahasiswa'],
+                f"ACC Layak {jenis_acc.upper()} TA",
+                f"{nama_dosen} memberikan persetujuan layak {jenis_acc.upper()} Tugas Akhir Anda.",
+                kategori="acc",
+                link="/mahasiswa/ta/pengajuan"
+            )
             conn.commit()
         flash(request, f"Persetujuan layak {jenis_acc.upper()} berhasil dicatat.", "success")
     except Exception as e:
@@ -227,13 +261,14 @@ async def dosen_ta_logbook_acc(
         return guard
 
     dosen_id = request.session['user_id']
+    nama_dosen = request.session.get('nama') or 'Dosen Pembimbing'
     clean_status = status_acc if status_acc in ('approved', 'rejected') else 'approved'
 
     conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
             cursor.execute("""
-                SELECT id_pengajuan_ta FROM logbook_ta
+                SELECT id_pengajuan_ta, id_mahasiswa, tahap FROM logbook_ta
                 WHERE id_logbook = %s AND id_dosen_tujuan = %s
             """, (id_logbook, dosen_id))
             lb = cursor.fetchone()
@@ -248,6 +283,25 @@ async def dosen_ta_logbook_acc(
             """, (clean_status, catatan_dosen.strip() or None, id_logbook))
 
             sinkronisasi_status_ta(cursor, lb['id_pengajuan_ta'])
+
+            if clean_status == 'approved':
+                kirim_notifikasi(
+                    cursor,
+                    lb['id_mahasiswa'],
+                    "Logbook TA Disetujui",
+                    f"{nama_dosen} menyetujui logbook bimbingan TA ({lb['tahap']}).",
+                    kategori="acc",
+                    link="/mahasiswa/ta/logbook"
+                )
+            else:
+                kirim_notifikasi(
+                    cursor,
+                    lb['id_mahasiswa'],
+                    "Logbook TA Perlu Revisi",
+                    catatan_dosen.strip() or f"{nama_dosen} meminta perbaikan pada logbook TA Anda.",
+                    kategori="revisi",
+                    link="/mahasiswa/ta/logbook"
+                )
             conn.commit()
         flash(request, "Status logbook Tugas Akhir berhasil diperbarui.", "success")
     except Exception as e:
@@ -312,6 +366,7 @@ async def dosen_ta_submit_nilai(
         return guard
 
     dosen_id = request.session['user_id']
+    nama_dosen = request.session.get('nama') or 'Dosen Penguji'
     for nilai_item in (nilai_presentasi, nilai_materi, nilai_produk):
         if nilai_item < 0 or nilai_item > 100:
             flash(request, "Rentang nilai komponen harus antara 0 sampai 100.", "danger")
@@ -323,7 +378,8 @@ async def dosen_ta_submit_nilai(
     try:
         with conn.cursor() as cursor:
             cursor.execute("""
-                SELECT pn.*, st.id_pengajuan_ta, st.jenis_sidang, pt.id_dosen_p1, pt.id_dosen_p2, pt.status_ta
+                SELECT pn.*, st.id_pengajuan_ta, st.jenis_sidang, st.id_mahasiswa,
+                       pt.id_dosen_p1, pt.id_dosen_p2, pt.status_ta
                 FROM penilaian_sidang_ta pn
                 JOIN sidang_ta st ON pn.id_sidang_ta = st.id_sidang_ta
                 JOIN pengajuan_ta pt ON st.id_pengajuan_ta = pt.id_pengajuan
@@ -354,7 +410,6 @@ async def dosen_ta_submit_nilai(
                 id_nilai
             ))
 
-            # Cek apakah seluruh tim penguji/pembimbing pada sidang ini sudah mengisi nilai
             cursor.execute("""
                 SELECT COUNT(*) AS belum
                 FROM penilaian_sidang_ta
@@ -362,6 +417,7 @@ async def dosen_ta_submit_nilai(
             """, (pn['id_sidang_ta'],))
             belum = int(cursor.fetchone()['belum'])
 
+            jenis_label = pn['jenis_sidang'].upper()
             if belum == 0:
                 cursor.execute("""
                     SELECT AVG(nilai_total) AS rata_rata
@@ -370,12 +426,13 @@ async def dosen_ta_submit_nilai(
                 """, (pn['id_sidang_ta'],))
                 rata = round(float(cursor.fetchone()['rata_rata']), 2)
                 huruf = konversi_nilai_huruf(rata)
+                lulus_ta = rata >= 55
 
                 cursor.execute("""
                     UPDATE sidang_ta
                     SET hasil_sidang = %s
                     WHERE id_sidang_ta = %s
-                """, ('lulus' if rata >= 55 else 'mengulang', pn['id_sidang_ta']))
+                """, ('lulus' if lulus_ta else 'mengulang', pn['id_sidang_ta']))
 
                 if pn['jenis_sidang'] == 'sempro':
                     cursor.execute("""
@@ -390,7 +447,6 @@ async def dosen_ta_submit_nilai(
                         WHERE id_pengajuan = %s
                     """, (rata, huruf, pn['id_pengajuan_ta']))
 
-                    # Bebaskan kuota bimbingan TA P1 & P2 jika baru pertama kali lulus
                     if pn['status_ta'] != 'lulus':
                         cursor.execute(
                             "UPDATE dosen SET kuota_terpakai_ta = GREATEST(0, kuota_terpakai_ta - 1) WHERE id_dosen = %s",
@@ -401,6 +457,24 @@ async def dosen_ta_submit_nilai(
                                 "UPDATE dosen SET kuota_terpakai_ta = GREATEST(0, kuota_terpakai_ta - 1) WHERE id_dosen = %s",
                                 (pn['id_dosen_p2'],)
                             )
+
+                kirim_notifikasi(
+                    cursor,
+                    pn['id_mahasiswa'],
+                    f"Hasil Final {jenis_label} TA Terbit",
+                    f"Seluruh tim penguji selesai menilai {jenis_label} TA Anda. Hasil: {'LULUS' if lulus_ta else 'MENGULANG'} ({rata} / {huruf}).",
+                    kategori="acc" if lulus_ta else "revisi",
+                    link="/mahasiswa/ta/pengajuan"
+                )
+            else:
+                kirim_notifikasi(
+                    cursor,
+                    pn['id_mahasiswa'],
+                    f"Penilaian {jenis_label} TA Diperbarui",
+                    f"{nama_dosen} telah menginput nilai & catatan revisi {jenis_label} TA Anda.",
+                    kategori="info",
+                    link="/mahasiswa/ta/pengajuan"
+                )
 
             conn.commit()
         flash(request, "Nilai & catatan revisi sidang Tugas Akhir berhasil disimpan.", "success")

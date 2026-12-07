@@ -61,3 +61,46 @@ def ensure_ta_schedule_columns(cursor):
             cursor.execute(q)
         except Exception:
             pass
+
+
+def ensure_notifikasi_table(cursor):
+    """Memastikan tabel notifikasi tersedia di database."""
+    try:
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS notifikasi (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                judul VARCHAR(120) NOT NULL,
+                pesan TEXT NOT NULL,
+                kategori ENUM('acc', 'revisi', 'info', 'jadwal') DEFAULT 'info',
+                link VARCHAR(255) DEFAULT '/dashboard/mahasiswa',
+                is_read TINYINT(1) DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_user_read (user_id, is_read, created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        """)
+    except Exception:
+        pass
+
+
+def kirim_notifikasi(
+    cursor,
+    user_id: int,
+    judul: str,
+    pesan: str,
+    kategori: str = 'info',
+    link: str = '/dashboard/mahasiswa'
+):
+    """Menyisipkan notifikasi baru untuk user tertentu menggunakan cursor transaksi aktif."""
+    if not user_id:
+        return
+    try:
+        cursor.execute(
+            """
+            INSERT INTO notifikasi (user_id, judul, pesan, kategori, link)
+            VALUES (%s, %s, %s, %s, %s)
+            """,
+            (user_id, judul[:120], pesan, kategori, link[:255])
+        )
+    except Exception:
+        pass

@@ -588,3 +588,124 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+/* ===== Popover Notifikasi & Jejak Aktivitas ===== */
+document.addEventListener("DOMContentLoaded", () => {
+  const wrap = document.getElementById("notifDropdownWrap");
+  const bellBtn = document.getElementById("notifBellBtn");
+  const popover = document.getElementById("notifPopover");
+  const badge = document.getElementById("notifUnreadBadge");
+  const listBody = document.getElementById("notifListBody");
+  const markAllBtn = document.getElementById("notifMarkAllBtn");
+
+  if (!wrap || !bellBtn || !popover) return;
+
+  const iconMap = {
+    acc: { cls: "acc", icon: "bi-check-circle-fill" },
+    revisi: { cls: "revisi", icon: "bi-exclamation-triangle-fill" },
+    jadwal: { cls: "jadwal", icon: "bi-calendar-check-fill" },
+    info: { cls: "info", icon: "bi-info-circle-fill" }
+  };
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function loadNotifikasi() {
+    try {
+      const res = await fetch("/api/notifikasi", {
+        cache: "no-store",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" }
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      if (badge) {
+        if (data.unread > 0) {
+          badge.textContent = data.unread > 9 ? "9+" : data.unread;
+          badge.classList.remove("d-none");
+        } else {
+          badge.classList.add("d-none");
+        }
+      }
+
+      if (!listBody) return;
+      if (!data.items || data.items.length === 0) {
+        listBody.innerHTML = `
+          <div class="notif-empty-state">
+            <i class="bi bi-bell-slash"></i>
+            Belum ada aktivitas baru.
+          </div>
+        `;
+        return;
+      }
+
+      listBody.innerHTML = data.items
+        .map((item) => {
+          const meta = iconMap[item.kategori] || iconMap.info;
+          return `
+            <a href="${escapeHtml(item.link)}" class="notif-item ${item.is_read ? "" : "is-unread"}" data-notif-id="${item.id}">
+              <div class="notif-cat-icon ${meta.cls}">
+                <i class="bi ${meta.icon}"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-item-title">${escapeHtml(item.judul)}</div>
+                <div class="notif-item-msg">${escapeHtml(item.pesan)}</div>
+                <div class="notif-item-time">${escapeHtml(item.waktu)}</div>
+              </div>
+            </a>
+          `;
+        })
+        .join("");
+
+      listBody.querySelectorAll(".notif-item[data-notif-id]").forEach((el) => {
+        el.addEventListener("click", function () {
+          const id = this.dataset.notifId;
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(
+              "/api/notifikasi/baca",
+              new Blob([JSON.stringify({ id })], { type: "application/json" })
+            );
+          }
+        });
+      });
+    } catch (err) {
+      console.error("Gagal memuat notifikasi:", err);
+    }
+  }
+
+  bellBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = popover.classList.toggle("show");
+    bellBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    if (isOpen) loadNotifikasi();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) {
+      popover.classList.remove("show");
+      bellBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (markAllBtn) {
+    markAllBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      await fetch("/api/notifikasi/baca", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      });
+      loadNotifikasi();
+    });
+  }
+
+  loadNotifikasi();
+});
+

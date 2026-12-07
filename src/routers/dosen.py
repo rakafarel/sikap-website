@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, Form
 from fastapi.responses import RedirectResponse
 
-from core.database import get_db_connection
+from core.database import get_db_connection, kirim_notifikasi
 from core.templates import templates, flash
 from utils.security import require_role
 
@@ -61,7 +61,6 @@ async def dashboard_dosen(request: Request):
             cursor.execute("SELECT * FROM dosen WHERE id_dosen = %s", (dosen_id,))
             dosen_info = cursor.fetchone()
 
-            # Pengajuan KP masuk sesuai antrean pilihan_aktif (1, 2, atau 3)
             cursor.execute("""
                 SELECT p.*, u.nama AS nama_mahasiswa, u.username AS npm
                 FROM pengajuan_pembimbing p
@@ -76,7 +75,6 @@ async def dashboard_dosen(request: Request):
             """, (dosen_id, dosen_id, dosen_id))
             pengajuan = cursor.fetchall()
 
-            # Mahasiswa bimbingan KP aktif (belum memiliki nilai sidang KP)
             cursor.execute(f"""
                 SELECT p.*, u.nama AS nama_mahasiswa, u.username AS npm,
                        (SELECT COUNT(*) FROM logbook l WHERE l.id_mahasiswa = p.id_mahasiswa AND l.status_acc = 'approved') AS logbook_acc,
@@ -95,7 +93,6 @@ async def dashboard_dosen(request: Request):
             """, (dosen_id,))
             bimbingan_kp = cursor.fetchall()
 
-            # Mahasiswa bimbingan TA aktif
             cursor.execute("""
                 SELECT pt.*, u.nama AS nama_mahasiswa, u.username AS npm,
                        CASE WHEN pt.id_dosen_p1 = %s THEN 'Pembimbing 1' ELSE 'Pembimbing 2' END AS peran_pembimbing
@@ -134,6 +131,7 @@ async def dosen_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str):
         return RedirectResponse(url='/dashboard/dosen', status_code=303)
 
     dosen_id = request.session['user_id']
+    nama_dosen = request.session.get('nama') or 'Dosen Pembimbing'
     conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
@@ -172,6 +170,14 @@ async def dosen_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str):
                     "UPDATE dosen SET kuota_terpakai = kuota_terpakai + 1 WHERE id_dosen = %s",
                     (dosen_id,)
                 )
+                kirim_notifikasi(
+                    cursor,
+                    kp['id_mahasiswa'],
+                    "Pengajuan Pembimbing KP Disetujui",
+                    f"{nama_dosen} menyetujui pengajuan pembimbing KP Anda. Silakan mulai mengisi logbook.",
+                    kategori="acc",
+                    link="/mahasiswa/logbook"
+                )
                 conn.commit()
                 flash(request, "Pengajuan pembimbing KP berhasil disetujui.", "success")
             else:
@@ -182,6 +188,14 @@ async def dosen_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str):
                         SET status_p1 = 'rejected', pilihan_aktif = 2, status_p2 = 'pending'
                         WHERE id_pengajuan = %s
                     """, (id_pengajuan,))
+                    kirim_notifikasi(
+                        cursor,
+                        kp['id_mahasiswa'],
+                        "Pengajuan KP Diteruskan ke Pilihan 2",
+                        f"{nama_dosen} belum dapat membimbing; pengajuan diteruskan ke dosen pilihan 2.",
+                        kategori="info",
+                        link="/mahasiswa/pengajuan"
+                    )
                     flash(request, "Pengajuan ditolak dan otomatis diteruskan ke Dosen Pilihan 2.", "info")
                 elif aktif == 2 and kp.get('id_dosen_p3'):
                     cursor.execute("""
@@ -189,6 +203,14 @@ async def dosen_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str):
                         SET status_p2 = 'rejected', pilihan_aktif = 3, status_p3 = 'pending'
                         WHERE id_pengajuan = %s
                     """, (id_pengajuan,))
+                    kirim_notifikasi(
+                        cursor,
+                        kp['id_mahasiswa'],
+                        "Pengajuan KP Diteruskan ke Pilihan 3",
+                        f"{nama_dosen} belum dapat membimbing; pengajuan diteruskan ke dosen pilihan 3.",
+                        kategori="info",
+                        link="/mahasiswa/pengajuan"
+                    )
                     flash(request, "Pengajuan ditolak dan otomatis diteruskan ke Dosen Pilihan 3.", "info")
                 else:
                     cursor.execute(f"""
@@ -196,6 +218,14 @@ async def dosen_aksi_pengajuan(request: Request, id_pengajuan: int, aksi: str):
                         SET {col_status} = 'rejected', status_final = 'rejected'
                         WHERE id_pengajuan = %s
                     """, (id_pengajuan,))
+                    kirim_notifikasi(
+                        cursor,
+                        kp['id_mahasiswa'],
+                        "Pengajuan Pembimbing KP Ditolak",
+                        "Pilihan dosen pembimbing KP Anda belum disetujui. Silakan ajukan ulang.",
+                        kategori="revisi",
+                        link="/mahasiswa/pengajuan"
+                    )
                     flash(request, "Pengajuan pembimbing KP telah ditolak.", "info")
                 conn.commit()
     except Exception as e:
@@ -254,15 +284,43 @@ async def dosen_logbook_validasi(
         return guard
 
     clean_status = status if status in ('approved', 'rejected') else 'approved'
+    nama_dosen = request.session.get('nama') or 'Dosen Pembimbing'
 
     conn = get_db_connection()
     try:
         with conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT id_mahasiswa, tanggal_bimbingan FROM logbook WHERE id_logbook = %s",
+                (id_logbook,)
+            )
+            lb = cursor.fetchone()
+
             cursor.execute("""
                 UPDATE logbook
                 SET status_acc = %s
                 WHERE id_logbook = %s
             """, (clean_status, id_logbook))
+
+            if lb:
+                tgl_str = str(lb.get('tanggal_bimbingan') or '')
+                if clean_status == 'approved':
+                    kirim_notifikasi(
+                        cursor,
+                        lb['id_mahasiswa'],
+                        "Logbook KP Disetujui",
+                        f"{nama_dosen} menyetujui logbook bimbingan KP tanggal {tgl_str}.",
+                        kategori="acc",
+                        link="/mahasiswa/logbook"
+                    )
+                else:
+                    kirim_notifikasi(
+                        cursor,
+                        lb['id_mahasiswa'],
+                        "Logbook KP Ditolak",
+                        f"{nama_dosen} menolak logbook bimbingan tanggal {tgl_str}. Silakan periksa kembali.",
+                        kategori="revisi",
+                        link="/mahasiswa/logbook"
+                    )
             conn.commit()
         flash(request, "Status logbook bimbingan KP berhasil diperbarui.", "success")
     except Exception as e:
@@ -358,6 +416,15 @@ async def dosen_input_nilai_kp(
                     SET kuota_terpakai = GREATEST(0, kuota_terpakai - 1)
                     WHERE id_dosen = %s
                 """, (sidang['id_pembimbing_aktif'],))
+
+            kirim_notifikasi(
+                cursor,
+                sidang['id_mahasiswa'],
+                "Nilai Sidang KP Terbit",
+                f"Nilai akhir sidang KP Anda ({clean_nilai}) telah diinput oleh dosen penguji.",
+                kategori="acc",
+                link="/mahasiswa/sidang"
+            )
 
             conn.commit()
         flash(request, "Nilai sidang KP berhasil disimpan.", "success")

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request, Form
 from fastapi.responses import RedirectResponse
 
-from core.database import get_db_connection, ensure_ta_schedule_columns, catat_audit_log
+from core.database import get_db_connection, ensure_ta_schedule_columns, catat_audit_log, kirim_notifikasi
 from core.templates import templates, flash
 from utils.security import require_role
 from utils.akademik import cek_bentrok_jadwal_sidang
@@ -131,6 +131,7 @@ async def admin_ta_verifikasi_sidang(
                 return RedirectResponse(url=redirect_url, status_code=303)
 
             redirect_url = '/admin/ta/sidang' if st['jenis_sidang'] == 'akhir' else '/admin/ta/sempro'
+            jenis_label = st['jenis_sidang'].upper()
 
             if status_verifikasi == 'verified':
                 if not tanggal_sidang or not waktu_sidang or not ruangan.strip() or not pg1_id:
@@ -191,16 +192,33 @@ async def admin_ta_verifikasi_sidang(
                     WHERE id_pengajuan = %s
                 """, (new_status_ta, st['id_pengajuan_ta']))
 
-                catat_audit_log(cursor, request, f"Menjadwalkan {st['jenis_sidang'].upper()} TA {st['nama_mhs']}")
-                flash(request, f"Jadwal {st['jenis_sidang'].upper()} TA untuk {st['nama_mhs']} berhasil ditetapkan.", "success")
+                catat_audit_log(cursor, request, f"Menjadwalkan {jenis_label} TA {st['nama_mhs']}")
+                kirim_notifikasi(
+                    cursor,
+                    st['id_mahasiswa'],
+                    f"Jadwal {jenis_label} TA Terbit",
+                    f"{jenis_label} TA dijadwalkan pada {tanggal_sidang} pukul {waktu_sidang} di {ruangan.strip()}.",
+                    kategori="jadwal",
+                    link="/mahasiswa/ta/pengajuan"
+                )
+                flash(request, f"Jadwal {jenis_label} TA untuk {st['nama_mhs']} berhasil ditetapkan.", "success")
             else:
+                alasan_tolak = catatan_admin.strip() or "Berkas pendaftaran perlu diperbaiki."
                 cursor.execute("""
                     UPDATE sidang_ta
                     SET status_verifikasi = 'rejected', catatan_admin = %s
                     WHERE id_sidang_ta = %s
-                """, (catatan_admin.strip() or "Berkas pendaftaran perlu diperbaiki.", id_sidang_ta))
-                catat_audit_log(cursor, request, f"Menolak berkas {st['jenis_sidang'].upper()} TA {st['nama_mhs']}")
-                flash(request, f"Berkas {st['jenis_sidang'].upper()} TA ditandai perlu revisi.", "info")
+                """, (alasan_tolak, id_sidang_ta))
+                catat_audit_log(cursor, request, f"Menolak berkas {jenis_label} TA {st['nama_mhs']}")
+                kirim_notifikasi(
+                    cursor,
+                    st['id_mahasiswa'],
+                    f"Berkas {jenis_label} TA Perlu Revisi",
+                    alasan_tolak,
+                    kategori="revisi",
+                    link="/mahasiswa/ta/pengajuan"
+                )
+                flash(request, f"Berkas {jenis_label} TA ditandai perlu revisi.", "info")
 
             conn.commit()
     except Exception as e:

@@ -9,6 +9,7 @@ from core.templates import templates, flash
 from utils.security import require_role, generate_password_hash
 from utils.files import hitung_ukuran_uploads
 from utils.akademik import cek_bentrok_jadwal_sidang
+from core.database import get_db_connection, get_pengaturan_sistem, catat_audit_log, kirim_notifikasi
 
 router = APIRouter(tags=["Admin KP & Infrastruktur"])
 
@@ -178,14 +179,31 @@ async def admin_verifikasi_sidang(
                     id_sidang
                 ))
                 catat_audit_log(cursor, request, f"Menetapkan jadwal Sidang KP {sidang['nama_mhs']} ({tanggal_sidang} {waktu_sidang} @ {ruangan.strip()})")
+                kirim_notifikasi(
+                    cursor,
+                    sidang['id_mahasiswa'],
+                    "Jadwal Sidang KP Terbit",
+                    f"Sidang KP dijadwalkan pada {tanggal_sidang} pukul {waktu_sidang} di {ruangan.strip()}.",
+                    kategori="jadwal",
+                    link="/mahasiswa/sidang"
+                )
                 flash(request, f"Jadwal Sidang KP untuk {sidang['nama_mhs']} berhasil ditetapkan.", "success")
             else:
+                alasan_tolak = catatan_admin.strip() or "Berkas perlu diperbaiki."
                 cursor.execute("""
                     UPDATE pendaftaran_sidang
                     SET status_verifikasi = 'rejected', catatan_admin = %s
                     WHERE id_sidang = %s
-                """, (catatan_admin.strip() or "Berkas perlu diperbaiki.", id_sidang))
+                """, (alasan_tolak, id_sidang))
                 catat_audit_log(cursor, request, f"Menolak/revisi berkas Sidang KP {sidang['nama_mhs']}")
+                kirim_notifikasi(
+                    cursor,
+                    sidang['id_mahasiswa'],
+                    "Berkas Sidang KP Perlu Revisi",
+                    alasan_tolak,
+                    kategori="revisi",
+                    link="/mahasiswa/sidang"
+                )
                 flash(request, f"Berkas Sidang KP {sidang['nama_mhs']} ditandai perlu revisi.", "info")
 
             conn.commit()
